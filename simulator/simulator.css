@@ -250,6 +250,9 @@ body.sim {
   .sim-inline-field { flex: 1 1 45%; }
   .sim-inline-field .sim-select { flex: 1; min-width: 0; }
 }
+/* Set by simulator.js only for the instant it measures colours and boxes. */
+.sim-measuring, .sim-measuring *, .sim-measuring *::before, .sim-measuring *::after { transition: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .sim *, .sim *::before, .sim *::after { transition: none !important; animation: none !important; }
 }

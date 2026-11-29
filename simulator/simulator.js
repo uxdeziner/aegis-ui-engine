@@ -531,7 +531,16 @@
   }
 
   /** Observations for one simulation spec. Mutates layout only for text/rtl specs and restores it. */
-  function observe(kind, s) {
+  /* Colour and size reads must see final values, not a CSS transition mid-flight
+   * (e.g. right after a preset or mode change), so pause transitions while measuring. */
+  var settling = 0;
+  function settled(fn) {
+    if (!ws) return fn();
+    if (settling++ === 0) { ws.classList.add('sim-measuring'); void ws.offsetWidth; }
+    try { return fn(); } finally { if (--settling === 0) ws.classList.remove('sim-measuring'); }
+  }
+  function observe(kind, s) { return settled(function () { return observeNow(kind, s); }); }
+  function observeNow(kind, s) {
     var obs = [];
     var add = function (level, title, detail, items) { obs.push({ kind: kind, level: level, title: title, detail: detail || '', items: items || [] }); };
     if (kind === 'baseline') {
@@ -803,7 +812,7 @@
   }
   var refresh = rafThrottle(function () {
     updateNarrow();
-    computeStops();
+    settled(computeStops);
     drawOverlay();
     renderStopList();
     renderObservations();
