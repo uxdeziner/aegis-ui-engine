@@ -52,7 +52,7 @@ let failures = 0, passes = 0;
 const external = new Set();
 async function test(name, fn) {
   try { await fn(); passes++; console.log('✓ ' + name); }
-  catch (e) { failures++; console.log('✗ ' + name + '\n    ' + String(e && e.stack ? e.stack.split('\n').slice(0, 3).join('\n    ') : e)); }
+  catch (e) { failures++; console.log('✗ ' + name + '\n    ' + String(e && e.stack ? e.stack.split('\n').slice(0, 8).join('\n    ') : e)); }
 }
 
 (async () => {
