@@ -515,7 +515,7 @@ async function test(name, fn) {
       assert.strictEqual(await page.getAttribute('meta[name="robots"]', 'content'), 'noindex, nofollow', 'beta page should stay out of search until launch');
       for (const theme of ['light', 'dark']) {
         await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
-        await wait(100);
+        await wait(500); // let colour transitions (120–220ms) finish before measuring
         const bad = await page.evaluate(contrastScan);
         assert.deepStrictEqual(bad, [], `${theme}: text below WCAG AA:\n` + bad.join('\n'));
       }
@@ -529,7 +529,7 @@ async function test(name, fn) {
         fs.mkdirSync(SHOTS, { recursive: true });
         await page.screenshot({ path: path.join(SHOTS, `landing-${vp}-full.png`), fullPage: true });
         await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-        await wait(100);
+        await wait(500);
         await page.screenshot({ path: path.join(SHOTS, `landing-${vp}-dark-full.png`), fullPage: true });
       }
       noProblems(page);
