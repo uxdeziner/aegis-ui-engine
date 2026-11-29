@@ -220,7 +220,7 @@
   function closeDialog() {
     if (dialog.close) dialog.close(); else dialog.removeAttribute('open');
   }
-  function render(user) {
+  function renderAccount(user) {
     currentUser = user;
     var label = user ? 'Account' : 'Sign in';
     accountBtnText.textContent = label;
@@ -288,7 +288,7 @@
     AUTH.signOut().then(function (res) {
       btn.disabled = false;
       if (res.ok) {
-        render(null);
+        renderAccount(null);
         closeDialog();
         announce.textContent = 'You’re signed out.';
       }
@@ -298,7 +298,7 @@
   if (AUTH && AUTH.configured) {
     var greeted = false;
     AUTH.onChange(function (user, event) {
-      render(user);
+      renderAccount(user);
       if (user && AUTH.arrivedFromLink && !greeted && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
         greeted = true;
         if (/access_token=/.test(location.hash) && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
