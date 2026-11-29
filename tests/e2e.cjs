@@ -52,7 +52,7 @@ let failures = 0, passes = 0;
 const external = new Set();
 async function test(name, fn) {
   try { await fn(); passes++; console.log('✓ ' + name); }
-  catch (e) { failures++; console.log('✗ ' + name + '\n    ' + String(e && e.stack ? e.stack.split('\n').slice(0, 3).join('\n    ') : e)); }
+  catch (e) { failures++; console.log('✗ ' + name + '\n    ' + String(e && e.stack ? e.stack.split('\n').slice(0, 8).join('\n    ') : e)); }
 }
 
 (async () => {
@@ -466,7 +466,7 @@ async function test(name, fn) {
 
   /* ───────── Landing page (private beta; not a module, so no shared module nav) ───────── */
   /** In-page: every visible text run in <main> must meet WCAG AA against its painted background. */
-  const contrastScan = () => {
+  const contrastScan = (sel) => {
     const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
     const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
@@ -483,7 +483,7 @@ async function test(name, fn) {
       return out;
     };
     const bad = [];
-    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(document.querySelector(sel || 'main'), NodeFilter.SHOW_TEXT);
     const seen = new Set();
     while (walker.nextNode()) {
       const el = walker.currentNode.parentElement;
@@ -560,9 +560,49 @@ async function test(name, fn) {
     await ctx.close();
   });
 
-  await test('landing: early-access form validates, works from the keyboard and says honestly that nothing was saved', async () => {
+  /* Supabase is mocked: tests never touch the real project. */
+  const SUPABASE = 'https://iplkxenbxplaxgfscoal.supabase.co';
+  /** Route Supabase calls to handlers keyed "METHOD /path". A handler returns { status, body } or 'abort'. */
+  async function mockSupabase(page, handlers) {
+    const seen = [];
+    await page.route(SUPABASE + '/**', async (route) => {
+      const req = route.request();
+      const cors = {
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'access-control-allow-headers': req.headers()['access-control-request-headers'] || 'apikey, authorization, content-type, prefer, x-client-info, x-supabase-api-version',
+        'access-control-expose-headers': '*'
+      };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const u = new URL(req.url());
+      const entry = { method: req.method(), path: u.pathname, search: u.search, headers: req.headers(), body: req.postData() };
+      seen.push(entry);
+      const h = handlers[req.method() + ' ' + u.pathname];
+      const res = typeof h === 'function' ? h(entry) : h;
+      if (res === 'abort') return route.abort('failed');
+      if (!res) return route.fulfill({ status: 404, headers: cors, contentType: 'application/json', body: '{"message":"not mocked"}' });
+      return route.fulfill({ status: res.status || 200, headers: cors, contentType: 'application/json', body: res.body === undefined ? '' : JSON.stringify(res.body) });
+    });
+    return seen;
+  }
+  /** Expected 4xx answers and aborted requests show up as console errors; ignore only those. */
+  const realProblems = (page) => page.problems.filter((p) => !/Failed to load resource: (the server responded with a status of 4\d\d|net::ERR_FAILED)/.test(p));
+  const fakeJwt = (claims) => {
+    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    return b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64(claims) + '.c2lnbmF0dXJl';
+  };
+
+  await test('landing: early-access form saves to Supabase (insert only), handles duplicates, bad emails and network failure', async () => {
     const ctx = await context();
     const page = await open(ctx, 'landing/index.html');
+    let mode = 'ok';
+    const seen = await mockSupabase(page, {
+      'POST /rest/v1/signups': () => mode === 'dup' ? { status: 409, body: { code: '23505', message: 'duplicate key value violates unique constraint "signups_email_unique"' } }
+        : mode === 'bad' ? { status: 400, body: { code: '23514', message: 'new row violates check constraint "signups_email_format"' } }
+        : mode === 'down' ? 'abort'
+        : { status: 201 }
+    });
+    // Client-side validation, keyboard first
     await page.click('.lp-form__submit');
     assert.strictEqual(await page.getAttribute('#suEmail', 'aria-invalid'), 'true');
     assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'suEmail');
@@ -570,16 +610,208 @@ async function test(name, fn) {
     await page.fill('#suEmail', 'not-an-email');
     await page.keyboard.press('Enter');
     assert.match(await page.textContent('#suEmailErr'), /doesn.t look right/);
-    await page.fill('#suEmail', 'beta@example.com');
+    assert.strictEqual(seen.length, 0, 'invalid input must not reach the server');
+    // Saves
+    await page.fill('#suEmail', 'Beta.User@Example.com');
     assert.strictEqual(await page.getAttribute('#suEmail', 'aria-invalid'), null);
+    await page.selectOption('#suRole', 'designer');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.getElementById('suStatus').textContent.length > 0);
+    assert.match(await page.textContent('#suStatus'), /You.re on the list\. We.ll email Beta\.User@Example\.com/);
+    assert.strictEqual(await page.inputValue('#suEmail'), '', 'form resets after saving');
+    assert.strictEqual(seen.length, 1);
+    assert.deepStrictEqual(JSON.parse(seen[0].body), { email: 'beta.user@example.com', role: 'designer', source: 'landing' });
+    assert.match(seen[0].headers.apikey, /^sb_publishable_/);
+    assert.ok(!/return=representation/.test(seen[0].headers.prefer || ''), 'must not ask to read the row back');
+    assert.ok(!/select=/.test(seen[0].search), 'must not select from signups');
+    // Already on the list
+    mode = 'dup';
+    await page.fill('#suEmail', 'beta.user@example.com');
+    await page.click('.lp-form__submit');
+    await page.waitForFunction(() => /already on the list/.test(document.getElementById('suStatus').textContent));
+    // Server-side format check
+    mode = 'bad';
+    await page.fill('#suEmail', 'x@example.co');
+    await page.click('.lp-form__submit');
+    await page.waitForFunction(() => document.getElementById('suEmail').getAttribute('aria-invalid') === 'true');
+    assert.match(await page.textContent('#suEmailErr'), /doesn.t look right/);
+    // Offline
+    mode = 'down';
+    await page.fill('#suEmail', 'later@example.com');
+    await page.click('.lp-form__submit');
+    await page.waitForFunction(() => /couldn.t reach the server/.test(document.getElementById('suStatus').textContent));
+    assert.ok(await page.$eval('#suStatus', (el) => el.classList.contains('is-error')));
     assert.match(await page.textContent('#suStatus'), /nothing was saved/);
+    assert.strictEqual(await page.isDisabled('.lp-form__submit'), false, 'button comes back after a failure');
+    // Nothing personal is kept in the browser
     const stored = await page.evaluate(() => JSON.stringify(Object.assign({}, localStorage)));
-    assert.ok(!stored.includes('beta@example.com'), 'email must not be stored in the browser');
+    assert.ok(!/example\.com/i.test(stored), 'email must not be stored in the browser');
+    assert.match(await page.getAttribute('.lp-form__fine a', 'href'), /privacy\.html$/);
+    assert.deepStrictEqual(realProblems(page), [], realProblems(page).join('\n'));
+    await ctx.close();
+  });
+
+  await test('landing: sign in by email link: dialog, keyboard, sent, invite-only, rate limit, offline; AA contrast light and dark', async () => {
+    for (const vp of ['desktop', 'mobile']) {
+      const ctx = await context(vp);
+      const page = await open(ctx, 'landing/index.html');
+      let mode = 'ok';
+      const seen = await mockSupabase(page, {
+        'POST /auth/v1/otp': () => mode === 'invite' ? { status: 400, body: { code: 400, error_code: 'email_address_not_authorized', msg: 'Email address not authorized' } }
+          : mode === 'limit' ? { status: 429, body: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' } }
+          : mode === 'down' ? 'abort'
+          : { status: 200, body: {} }
+      });
+      const btn = page.locator('#accountBtn');
+      assert.ok(await btn.isVisible(), vp + ': Sign in button missing');
+      assert.strictEqual(await btn.getAttribute('aria-label'), 'Sign in');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 1, vp + ': header scrolls sideways by ' + overflow + 'px');
+      const header = await page.evaluate(() => Array.from(document.querySelectorAll('.site-header__inner > *')).filter((el) => el.getClientRects().length).map((el) => { const r = el.getBoundingClientRect(); return { right: r.right, h: r.height }; }));
+      header.forEach((r) => assert.ok(r.right <= innerWidthOf(vp) + 0.5, vp + ': header item off-screen'));
+      await btn.click();
+      await page.waitForFunction(() => document.getElementById('accountDialog').open);
+      assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'siEmail', 'focus goes to the email field');
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+        await wait(500);
+        const bad = await page.evaluate(contrastScan, '#accountDialog');
+        assert.deepStrictEqual(bad, [], `${vp} ${theme}: dialog text below WCAG AA:\n` + bad.join('\n'));
+        if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `signin-${vp}-${theme}.png`) }); }
+      }
+      // Empty and malformed
+      await page.keyboard.press('Enter');
+      assert.match(await page.textContent('#siEmailErr'), /Enter the email/);
+      await page.fill('#siEmail', 'nope');
+      await page.keyboard.press('Enter');
+      assert.match(await page.textContent('#siEmailErr'), /doesn.t look right/);
+      assert.strictEqual(seen.length, 0);
+      // Link sent
+      await page.fill('#siEmail', 'Me@Example.com');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#signinSent:not([hidden])');
+      assert.strictEqual(await page.textContent('#siSentTo'), 'Me@Example.com');
+      assert.strictEqual(JSON.parse(seen[0].body).email, 'me@example.com');
+      assert.match(decodeURIComponent(seen[0].search), /redirect_to=http:\/\/127\.0\.0\.1:\d+\/aegis-ui-engine\/landing\/index\.html/);
+      assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'siAgain');
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `signin-${vp}-sent.png`) });
+      // Different email, then each refusal
+      await page.click('#siAgain');
+      assert.ok(await page.isVisible('#signinForm'));
+      for (const [m, re] of [['invite', /invite-only during the private beta/], ['limit', /try again in an hour/], ['down', /couldn.t reach the server/]]) {
+        mode = m;
+        await page.fill('#siEmail', 'someone@example.com');
+        await page.click('#signinForm button[type="submit"]');
+        await page.waitForFunction((src) => new RegExp(src).test(document.getElementById('siStatus').textContent), re.source);
+        assert.ok(await page.$eval('#siStatus', (el) => el.classList.contains('is-error')));
+        assert.ok(await page.isVisible('#signinForm'), 'stays on the form after a refusal');
+      }
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `signin-${vp}-error.png`) });
+      // Escape closes and returns focus to the header button
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('accountDialog').open);
+      assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'accountBtn');
+      // "Join the private beta" link closes the dialog and lands on the form
+      await btn.click();
+      await page.click('#signinForm a[href="#access"]');
+      await page.waitForFunction(() => !document.getElementById('accountDialog').open);
+      await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'suEmail', null, { timeout: 3000 });
+      await wait(300); // the dialog's close event runs after it shuts; focus must still be on the form
+      assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'suEmail');
+      await page.waitForFunction(() => { const r = document.getElementById('suEmail').getBoundingClientRect(); const h = document.querySelector('.site-header').getBoundingClientRect(); return r.top >= h.bottom && r.bottom <= innerHeight; }, null, { timeout: 3000 }).catch(() => { throw new Error('the sign-up field is not scrolled into view'); });
+      assert.deepStrictEqual(realProblems(page), [], realProblems(page).join('\n'));
+      await ctx.close();
+    }
+  });
+  function innerWidthOf(vp) { return VIEWPORTS[vp].width; }
+
+  await test('landing: arriving from a sign-in link signs you in; account state shows; sign out clears it', async () => {
+    for (const theme of ['light', 'dark']) {
+    const ctx = await context();
+    const page = await ctx.newPage();
+    const problems = [];
+    page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+    const user = { id: '11111111-2222-3333-4444-555555555555', aud: 'authenticated', role: 'authenticated', email: 'beta.tester@example.com', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: '2026-11-29T00:00:00Z' };
+    const now = Math.floor(Date.now() / 1000);
+    const token = fakeJwt({ sub: user.id, email: user.email, role: 'authenticated', aud: 'authenticated', exp: now + 3600, iat: now, session_id: 'abc' });
+    const seen = await mockSupabase(page, {
+      'GET /auth/v1/user': { status: 200, body: user },
+      'POST /auth/v1/logout': { status: 204 }
+    });
+    await page.addInitScript((t) => { try { localStorage.setItem('aegis-theme', t); } catch (e) {} }, theme);
+    await page.goto(base + `landing/index.html#access_token=${token}&expires_at=${now + 3600}&expires_in=3600&refresh_token=r3fresh&token_type=bearer&type=magiclink`, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.getElementById('accountDialog').open && !document.getElementById('accountView').hidden, null, { timeout: 8000 });
+    assert.strictEqual(await page.textContent('#accountEmail'), 'beta.tester@example.com');
+    assert.strictEqual(await page.textContent('#accountTitle'), 'Your AegisUI account');
+    assert.ok(!/access_token/.test(await page.evaluate(() => location.href)), 'token must be removed from the address bar');
+    assert.ok(seen.some((r) => r.method === 'GET' && r.path === '/auth/v1/user' && /^Bearer /.test(r.headers.authorization || '')));
+    assert.match(await page.textContent('#authAnnounce'), /signed in as beta\.tester@example\.com/);
+    await wait(500);
+    const bad = await page.evaluate(contrastScan, '#accountDialog');
+    assert.deepStrictEqual(bad, [], `${theme}: dialog text below WCAG AA:\n` + bad.join('\n'));
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `signed-in-${theme}.png`) }); }
+    // Header shows the signed-in state
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.textContent('#accountBtnText'), 'Account');
+    assert.match(await page.getAttribute('#accountBtn', 'aria-label'), /signed in as beta\.tester@example\.com/);
+    // Stays signed in after a reload
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => document.getElementById('accountBtnText').textContent === 'Account');
+    assert.strictEqual(await page.evaluate(() => document.getElementById('accountDialog').open), false, 'no pop-up on a normal visit');
+    // Sign out
+    await page.click('#accountBtn');
+    await page.waitForSelector('#accountView:not([hidden])');
+    await page.click('#signOutBtn');
+    await page.waitForFunction(() => document.getElementById('accountBtnText').textContent === 'Sign in');
+    assert.strictEqual(await page.evaluate(() => document.getElementById('accountDialog').open), false);
+    assert.match(await page.textContent('#authAnnounce'), /signed out/);
+    assert.ok(seen.some((r) => r.method === 'POST' && r.path === '/auth/v1/logout'));
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('aegis-auth')), null, 'session removed from the browser');
+    await page.reload({ waitUntil: 'load' });
+    await wait(400);
+    assert.strictEqual(await page.textContent('#accountBtnText'), 'Sign in');
+    const real = problems.filter((p) => !/Failed to load resource: (the server responded with a status of 4\d\d|net::ERR_FAILED)/.test(p));
+    assert.deepStrictEqual(real, [], real.join('\n'));
+    await ctx.close();
+    }
+  });
+
+  await test('landing: an expired sign-in link explains itself and offers a new one', async () => {
+    const ctx = await context();
+    const page = await open(ctx, 'landing/index.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+    await page.waitForFunction(() => document.getElementById('accountDialog').open);
+    assert.ok(await page.isVisible('#signinForm'));
+    assert.match(await page.textContent('#siStatus'), /expired or was already used/);
+    assert.ok(!/error_code/.test(await page.evaluate(() => location.href)), 'error removed from the address bar');
     noProblems(page);
     await ctx.close();
   });
+
+  for (const vp of Object.keys(VIEWPORTS)) {
+    await test(`landing/privacy.html @ ${vp}: loads cleanly, covers what/why/where/deletion, AA contrast light and dark`, async () => {
+      const ctx = await context(vp);
+      const page = await open(ctx, 'landing/privacy.html');
+      const text = await page.textContent('main');
+      for (const re of [/What we collect/, /Why we use it/, /Where it is stored/, /Supabase/, /United States/, /delete/i, /How long we keep it/]) assert.match(text, re);
+      assert.strictEqual(await page.getAttribute('#privacyContact a', 'href'), 'mailto:aegisui.support@gmail.com', 'privacy contact is shown');
+      assert.strictEqual(await page.locator('h1').count(), 1);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 1, 'page scrolls sideways by ' + overflow + 'px');
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+        await wait(500);
+        const bad = await page.evaluate(contrastScan);
+        assert.deepStrictEqual(bad, [], `${theme}: text below WCAG AA:\n` + bad.join('\n'));
+        if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `privacy-${vp}-${theme}.png`), fullPage: true }); }
+      }
+      for (const href of await page.$$eval('a[href]', (as) => as.map((a) => a.href).filter((h) => !h.includes('#') && !h.startsWith('mailto:')))) {
+        const r = await page.request.get(href); assert.strictEqual(r.status(), 200, 'link broken: ' + href);
+      }
+      noProblems(page);
+      await ctx.close();
+    });
+  }
 
   const outside = log.filter((l) => l.status === 404);
   await test('no request escaped the /aegis-ui-engine/ mount or hit a missing file', () => {

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · AegisUI</title>
+  <meta name="description" content="What AegisUI collects when you join the private beta or sign in, why, where it is stored and how to have it deleted.">
+  <!-- Private beta: keep out of search results until launch, like the landing page. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d1626">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z' fill='%232c56e0'/%3E%3Cpath d='m11 16 3.5 3.5L21.5 12' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../showcase/showcase.css">
+  <link rel="stylesheet" href="landing.css">
+  <script>
+    try { var t = localStorage.getItem("aegis-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z" fill="currentColor"/><path d="m11 16 3.5 3.5L21.5 12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="AegisUI home">
+        <svg class="brand__mark" style="color:var(--color-action)" aria-hidden="true"><use href="#i-shield"/></svg>
+        AegisUI <span class="brand__tag">Private beta</span>
+      </a>
+      <button class="btn btn--ghost theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">
+        <svg aria-hidden="true"><use href="#i-moon"/></svg><span class="lp-hide-sm">Theme</span>
+      </button>
+      <a class="btn btn--primary lp-header-cta" href="index.html#access">Get early access</a>
+    </div>
+  </header>
+
+  <main id="main" class="container lp-legal">
+    <h1>Privacy</h1>
+    <p class="lp-legal__updated">Last updated 29 November 2026</p>
+
+    <div class="card lp-legal__summary">
+      <p><strong>The short version.</strong> We only collect your email (and, if you choose, your role) so we can invite you to the AegisUI private beta and let you sign in. We don't sell it, share it for advertising or track you around the web. The Studio runs in your browser, and what you type in it never leaves your device.</p>
+    </div>
+
+    <h2>What we collect</h2>
+    <ul>
+      <li><strong>When you join the early-access list:</strong> your email address, the role you pick (optional), which page you signed up on, and the date and time.</li>
+      <li><strong>When you sign in:</strong> your email address and when your account was created and last signed in. We send you a one-time sign-in link instead of using a password.</li>
+      <li><strong>Security logs:</strong> our database and sign-in provider, Supabase, keeps short-lived technical logs of sign-in requests, such as IP address and browser type, to prevent abuse.</li>
+    </ul>
+    <p>We don't use advertising or analytics cookies. Your colour theme and Studio settings are saved in your own browser's storage. If you sign in, your browser also stores a sign-in token so you stay signed in; signing out removes it.</p>
+
+    <h2>Why we use it</h2>
+    <ul>
+      <li>To send your private beta invite and the sign-in links you ask for.</li>
+      <li>To email you about AegisUI's beta and launch, rarely. Ask us and we'll stop.</li>
+      <li>To keep the service secure and working.</li>
+    </ul>
+
+    <h2>Where it is stored</h2>
+    <p>Sign-ups and accounts are stored with <strong>Supabase</strong>, on servers in the United States (US East, North Virginia). Supabase also sends our sign-in emails. The website itself is hosted on <strong>GitHub Pages</strong>, which, like any web host, receives your IP address when you load a page. Nobody else receives your data from us.</p>
+    <p>Your email can't be read from the website: visitors can add themselves to the list, but only we can see it, in Supabase's dashboard.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep your sign-up until the end of the beta, then only if you have an account or still want launch news. You can ask us to delete it at any time.</p>
+
+    <h2>Your choices</h2>
+    <p>You can ask us what we hold about you, ask us to correct it, or ask us to delete it, and we'll do it within 30 days. <span id="privacyContact">Email <a href="mailto:aegisui.support@gmail.com">aegisui.support@gmail.com</a> from the address you signed up with.</span></p>
+
+    <h2>Changes</h2>
+    <p>If we change how we use your data, we'll update this page and the date at the top. If the change is significant, we'll email you first.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>AegisUI · private beta.</span>
+      <span class="lp-footer-links"><a href="index.html">Home</a><a href="../showcase/showcase.html">Read the case study</a></span>
+    </div>
+  </footer>
+
+  <script src="../shared/aegis-config.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement, toggle = document.getElementById('themeToggle');
+      function current() { return root.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+      function sync() { toggle.setAttribute('aria-pressed', String(current() === 'dark')); }
+      toggle.addEventListener('click', function () {
+        var next = current() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('aegis-theme', next); } catch (e) {}
+        sync();
+      });
+      sync();
+      var mail = (window.AegisConfig || {}).contactEmail;
+      if (mail) {
+        var el = document.getElementById('privacyContact');
+        el.textContent = 'Email ';
+        var a = document.createElement('a');
+        a.href = 'mailto:' + mail;
+        a.textContent = mail;
+        el.appendChild(a);
+        el.appendChild(document.createTextNode(' from the address you signed up with.'));
+      }
+    })();
+  </script>
+</body>
+</html>
