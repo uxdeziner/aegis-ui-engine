@@ -135,7 +135,10 @@ a.g-btn { display: inline-flex; align-items: center; text-decoration: none; colo
 .pv-content { min-width: 0; display: grid; gap: var(--aegis-space-16); padding: var(--aegis-space-24); align-content: start; }
 .pv-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--aegis-space-12); }
 .pv-header__tools { display: flex; gap: var(--aegis-space-8); align-items: center; flex-wrap: wrap; }
-.pv-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--aegis-space-16); }
+.pv-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--aegis-space-16); }
+/* 4 KPI cards: 4 across when there's room, else 2x2, else stacked, so one card never sits alone on a row */
+@container (min-width: 1180px) { .pv-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (max-width: 440px) { .pv-kpis { grid-template-columns: minmax(0, 1fr); } }
 .pv-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--aegis-space-16); }
 .pv-chart svg { width: 100%; height: 190px; display: block; }
 .pv-list { display: grid; gap: var(--aegis-space-12); margin: 0; padding: 0; list-style: none; }
