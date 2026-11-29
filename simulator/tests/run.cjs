@@ -91,6 +91,24 @@ function check(name, cond, extra) {
       await page.waitForTimeout(500);
     }
 
+    /* ---------------- Workspace shows the preset's own components ---------------- */
+    results.push('Workspace components keep preset colours');
+    for (const mode of ['light', 'dark']) {
+      await page.selectOption('#sim-mode', mode);
+      await page.waitForTimeout(500);
+      const btn = await page.evaluate(() => {
+        const ws = document.getElementById('ws'), b = ws.querySelector('.ae-btn--primary');
+        const probe = document.createElement('span'); probe.style.color = 'var(--aegis-button-primary-fg)'; ws.appendChild(probe);
+        const want = getComputedStyle(probe).color; probe.remove();
+        return { got: getComputedStyle(b).color, want };
+      });
+      check(`primary button text uses the preset's on-brand colour (${mode})`, btn.got === btn.want, btn);
+      const base = await page.evaluate(() => window.AegisSimulator.review().sections[0].observations[0]);
+      check(`no baseline contrast failures in enterprise-saas ${mode}`, base.items.length === 0, base);
+    }
+    await page.selectOption('#sim-mode', 'light');
+    await page.waitForTimeout(500);
+
     /* ---------------- Color simulations ---------------- */
     results.push('Color vision + washout');
     const shotNone = await page.locator('#ws .ws-kpis').screenshot();
