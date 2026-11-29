@@ -1,0 +1,36 @@
+name: Landing page screenshots
+
+# Branch-only helper: runs the browser tests with SHOTS on, then commits the
+# landing page screenshots to this branch under landing-shots/.
+on:
+  push:
+    branches: [claude/landing-shots]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Browser tests with screenshots
+        run: SHOTS=shots AEGIS_REQUIRE_BROWSER=1 npm run test:e2e
+      - name: Commit landing screenshots
+        if: success() || failure()
+        run: |
+          mkdir -p landing-shots
+          cp shots/landing-*.png landing-shots/ || true
+          ls -la landing-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add landing-shots
+          git commit -m "Add landing page screenshots [skip ci]" || echo "nothing to commit"
+          git push
