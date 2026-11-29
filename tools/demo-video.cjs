@@ -79,7 +79,7 @@ const OVERLAY = `(() => {
   await step('colour', async () => { await caption('Pick the brand colour, every ramp follows'); await typeInto('#c-primary-hex', '#7c3aed'); await page.keyboard.press('Tab'); await sleep(900); });
   await shot('01-studio-brand');
   await step('radius', async () => { await caption('Tune radius and depth live'); await slide('#r-base', [6, 10, 14, 18]); await slide('#s-depth', [1, 2, 3]); });
-  await step('screens', async () => { await caption('Preview real product screens'); await click('#screen-switch [data-screen="table"]'); await sleep(900); await click('#screen-switch [data-screen="kanban"]'); await sleep(900); });
+  await step('screens', async () => { await caption('Preview it on sample product screens'); await click('#screen-switch [data-screen="table"]'); await sleep(900); await click('#screen-switch [data-screen="kanban"]'); await sleep(900); });
   await step('dark', async () => { await caption('Light and dark from the same tokens'); await click('#mode-toggle'); await sleep(1400); });
   await shot('02-studio-dark');
   await step('preset', async () => { await caption('Or start from 12 ready presets'); await moveTo('#ds-preset'); await page.selectOption('#ds-preset', 'vault:fintech-terminal'); await sleep(1600); });
