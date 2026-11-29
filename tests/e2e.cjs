@@ -715,6 +715,8 @@ async function test(name, fn) {
       await btn.click();
       await page.click('#signinForm a[href="#access"]');
       await page.waitForFunction(() => !document.getElementById('accountDialog').open);
+      await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'suEmail', null, { timeout: 3000 });
+      await wait(300); // the dialog's close event runs after it shuts; focus must still be on the form
       assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'suEmail');
       assert.ok(await page.evaluate(() => { const r = document.getElementById('suEmail').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'the form is scrolled into view');
       assert.deepStrictEqual(realProblems(page), [], realProblems(page).join('\n'));

@@ -247,6 +247,7 @@
       closeDialog();
       var target = document.getElementById((link.getAttribute('href') || '').replace(/^#/, ''));
       if (target) target.scrollIntoView({ block: 'start' });
+      email.focus();
     }
   });
   dialog.addEventListener('close', function () {
