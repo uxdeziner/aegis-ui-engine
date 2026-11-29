@@ -320,8 +320,11 @@
 
 .ae-tabs {
   display: flex; gap: var(--aegis-tabs-gap);
-  border-bottom: var(--aegis-border-width-thin) solid var(--aegis-border-default);
+  /* The divider is an inset shadow, not a border, so the active indicator can sit
+     on it without poking out of the scroll box (which showed a vertical scrollbar). */
+  box-shadow: inset 0 calc(var(--aegis-border-width-thin) * -1) 0 var(--aegis-border-default);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 .ae-tab {
@@ -337,7 +340,7 @@
 .ae-tab:hover { color: var(--aegis-tabs-active-fg); }
 .ae-tab[aria-selected="true"] { color: var(--aegis-tabs-active-fg); }
 .ae-tab[aria-selected="true"]::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--aegis-border-width-thin) * -1);
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
   height: var(--aegis-tabs-indicator-height);
   background: var(--aegis-tabs-indicator-color);
 }

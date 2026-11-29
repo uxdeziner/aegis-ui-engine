@@ -77,6 +77,20 @@ function check(name, cond, extra) {
     check('default preset is enterprise-saas/light', await page.evaluate(() => { const w = document.getElementById('ws'); return w.dataset.aegisTheme === 'enterprise-saas' && w.dataset.aegisMode === 'light'; }));
     check('preset tokens resolve on the workspace', await page.evaluate(() => getComputedStyle(document.getElementById('ws')).getPropertyValue('--aegis-brand-default').trim().length > 0));
 
+    /* ---------------- Measuring during a theme change ---------------- */
+    results.push('Measurements ignore CSS transitions');
+    {
+      // Right after a mode switch the buttons are still animating their colours; the
+      // contrast list must already describe the final colours, not the in-between ones.
+      await page.selectOption('#sim-mode', 'dark');
+      const early = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(document.querySelector('#sim-obs').textContent)))));
+      await page.waitForTimeout(800);
+      const settledText = await page.evaluate(() => window.AegisSimulator.review().sections[0].observations.map((o) => o.title + o.detail + o.items.join('')).join(''));
+      check('contrast list right after a mode switch matches the settled colours', early === settledText, { early, settledText });
+      await page.selectOption('#sim-mode', 'light');
+      await page.waitForTimeout(500);
+    }
+
     /* ---------------- Color simulations ---------------- */
     results.push('Color vision + washout');
     const shotNone = await page.locator('#ws .ws-kpis').screenshot();
