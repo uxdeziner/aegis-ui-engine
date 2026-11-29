@@ -84,7 +84,7 @@ const OVERLAY = `(() => {
   await shot('02-studio-dark');
   await step('preset', async () => { await caption('Or start from 12 ready presets'); await moveTo('#ds-preset'); await page.selectOption('#ds-preset', 'vault:fintech-terminal'); await sleep(1600); });
   await shot('03-studio-preset');
-  await step('export', async () => { await caption('Export tokens for CSS, Tailwind, Figma and more'); await click('#tab-export'); await sleep(2200); });
+  await step('export', async () => { await caption('Export CSS variables, design tokens and AI rule files'); await click('#tab-export'); await sleep(2200); });
   await shot('04-export');
 
   await step('auditor', async () => {
@@ -107,7 +107,7 @@ const OVERLAY = `(() => {
   await shot('06-refactor');
   await step('vault', async () => {
     await page.keyboard.press('Escape'); await sleep(300);
-    await caption('Free, open source, runs in your browser');
+    await caption('Free, runs in your browser, nothing to install');
     await click('nav.aegis-nav >> text=Preset Vault');
     await page.waitForSelector('#g-stage .g-frame');
     await page.mouse.move(mx, my);
