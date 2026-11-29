@@ -238,7 +238,16 @@
   var focusAfterClose = null;
   dialog.addEventListener('click', function (e) {
     if (e.target === dialog) closeDialog(); // click on the backdrop
-    if (e.target.closest && e.target.closest('[data-close]')) { focusAfterClose = email; closeDialog(); }
+    var link = e.target.closest && e.target.closest('[data-close]');
+    if (link) {
+      // Do the jump ourselves: the browser's own jump to #access would run after
+      // the dialog closes and drop keyboard focus.
+      e.preventDefault();
+      focusAfterClose = email;
+      closeDialog();
+      var target = document.getElementById((link.getAttribute('href') || '').replace(/^#/, ''));
+      if (target) target.scrollIntoView({ block: 'start' });
+    }
   });
   dialog.addEventListener('close', function () {
     var t = focusAfterClose || accountBtn;

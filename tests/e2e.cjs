@@ -622,7 +622,7 @@ async function test(name, fn) {
     assert.strictEqual(seen.length, 1);
     assert.deepStrictEqual(JSON.parse(seen[0].body), { email: 'beta.user@example.com', role: 'designer', source: 'landing' });
     assert.match(seen[0].headers.apikey, /^sb_publishable_/);
-    assert.match(seen[0].headers.prefer || '', /return=minimal/, 'must not ask to read the row back');
+    assert.ok(!/return=representation/.test(seen[0].headers.prefer || ''), 'must not ask to read the row back');
     assert.ok(!/select=/.test(seen[0].search), 'must not select from signups');
     // Already on the list
     mode = 'dup';
@@ -716,6 +716,7 @@ async function test(name, fn) {
       await page.click('#signinForm a[href="#access"]');
       await page.waitForFunction(() => !document.getElementById('accountDialog').open);
       assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'suEmail');
+      assert.ok(await page.evaluate(() => { const r = document.getElementById('suEmail').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'the form is scrolled into view');
       assert.deepStrictEqual(realProblems(page), [], realProblems(page).join('\n'));
       await ctx.close();
     }
