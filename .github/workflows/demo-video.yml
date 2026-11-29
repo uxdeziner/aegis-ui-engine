@@ -1,0 +1,42 @@
+name: Launch demo video
+
+# Branch-only helper: records a real screen demo of AegisUI with Playwright,
+# converts it to MP4 and commits it to this branch under demo-output/.
+on:
+  push:
+    branches: [claude/launch-demo-video]
+    paths: ['tools/demo-video.cjs', '.github/workflows/demo-video.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg fonts-inter >/dev/null 2>&1 || sudo apt-get install -y ffmpeg >/dev/null
+      - name: Record the demo
+        run: node tools/demo-video.cjs demo-output
+      - name: Convert to MP4 (16:9 and square)
+        run: |
+          cd demo-output
+          ffmpeg -y -loglevel error -i demo.webm -vf "scale=1920:1080:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart aegisui-demo-16x9.mp4
+          ffmpeg -y -loglevel error -i demo.webm -vf "scale=1080:-2:flags=lanczos,pad=1080:1080:0:(oh-ih)/2:color=0x111118,fps=30" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart aegisui-demo-square.mp4
+          rm demo.webm
+          ls -la
+      - name: Commit the outputs to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add demo-output
+          git commit -m "Add recorded launch demo video [skip ci]"
+          git push
