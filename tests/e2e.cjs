@@ -718,7 +718,7 @@ async function test(name, fn) {
       await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'suEmail', null, { timeout: 3000 });
       await wait(300); // the dialog's close event runs after it shuts; focus must still be on the form
       assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'suEmail');
-      assert.ok(await page.evaluate(() => { const r = document.getElementById('suEmail').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'the form is scrolled into view');
+      await page.waitForFunction(() => { const r = document.getElementById('suEmail').getBoundingClientRect(); const h = document.querySelector('.site-header').getBoundingClientRect(); return r.top >= h.bottom && r.bottom <= innerHeight; }, null, { timeout: 3000 }).catch(() => { throw new Error('the sign-up field is not scrolled into view'); });
       assert.deepStrictEqual(realProblems(page), [], realProblems(page).join('\n'));
       await ctx.close();
     }

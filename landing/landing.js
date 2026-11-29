@@ -245,9 +245,8 @@
       e.preventDefault();
       focusAfterClose = email;
       closeDialog();
-      var target = document.getElementById((link.getAttribute('href') || '').replace(/^#/, ''));
-      if (target) target.scrollIntoView({ block: 'start' });
-      email.focus();
+      email.scrollIntoView({ block: 'center', behavior: 'instant' });
+      email.focus({ preventScroll: true });
     }
   });
   dialog.addEventListener('close', function () {
