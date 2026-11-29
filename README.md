@@ -12,6 +12,7 @@ AegisUI is a design-system toolkit built from static HTML, CSS and ES2017+ JavaS
 | **Simulator** | [`simulator/simulator.html`](simulator/simulator.html) | Shows a preset workspace through eight accessibility simulations (color-vision types, projector washout, 200% text, RTL, focus order) and exports a review report. It opens on the preset behind the active Studio tokens. A review aid, not a conformance test. Details: [`simulator/README.md`](simulator/README.md). |
 | **Playground** | [`playground/playground.html`](playground/playground.html) | Prompt-to-Component Sandbox: 39 copy-ready enterprise components styled only with tokens, with live preview in any preset, Copy HTML/CSS/JS and an AI prompt builder. It opens on the preset behind the active Studio tokens. Details: [`playground/README.md`](playground/README.md). |
 | **CLI** | [`cli/index.html`](cli/index.html) | Command builder for **aegis-init**, which scaffolds a preset into a project (`variables.css`, `tokens.json`, `CLAUDE.md`, `.cursorrules`). The page shows the exact files and byte counts the CLI writes. Details: [`cli/README.md`](cli/README.md). |
+| **Landing page** (private beta) | [`landing/index.html`](landing/index.html) | Sign-up page built from the case study: the problem, what AegisUI does, the 40 s demo, a live Studio teaser that runs the real engine on one brand colour, and a **Get early access** form. The form is a placeholder until sign-in exists (wire it in `landing.js` → `SIGNUP.submit()`). The page is `noindex` and not in the module nav until launch. |
 
 Launch material (LinkedIn drafts, an architecture article and a demo script, with a claims checklist) lives in [`launch-kit/LAUNCH-GUIDE.md`](launch-kit/LAUNCH-GUIDE.md). It's Markdown only and isn't part of the app.
 
@@ -89,7 +90,7 @@ Whenever Studio settings change, the Studio writes the canonical document and it
 | `aegis:active-tokens:v1` | Studio (written); Auditor, Figma Bridge, Simulator, Playground and CLI page (read) | `{ schema: "aegis-active-tokens@1", savedAt, origin, presetId, prefix, extraVars, doc }` |
 | `aegisui:v1`, `aegisui:prefs:v1` | Studio | Generator settings (plus the selected preset) and UI preferences. Unreadable state is discarded and defaults load. |
 | `aegis.auditor.code`, `.theme`, `.baseline` | Auditor | Editor content, theme, baseline mode (`active` or `none`) |
-| `aegis-theme` | Showcase | Theme |
+| `aegis-theme` | Showcase, landing page | Theme |
 | `aegisui:playground:v1` | Playground | Last preset, mode, template and viewport, plus when you last picked a preset there (`pickedAt`) |
 
 ## Studio

@@ -464,6 +464,123 @@ async function test(name, fn) {
     await ctx.close();
   });
 
+  /* ───────── Landing page (private beta; not a module, so no shared module nav) ───────── */
+  /** In-page: every visible text run in <main> must meet WCAG AA against its painted background. */
+  const contrastScan = () => {
+    const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+    const bgOf = (el) => {
+      const stack = [];
+      for (let n = el; n; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') return null; // gradients/images: skip
+        const c = parse(cs.backgroundColor);
+        if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; }
+      }
+      let out = { r: 255, g: 255, b: 255, a: 1 };
+      for (let i = stack.length - 1; i >= 0; i--) out = blend(stack[i], out);
+      return out;
+    };
+    const bad = [];
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    const seen = new Set();
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement;
+      if (!walker.currentNode.textContent.trim() || seen.has(el)) continue;
+      seen.add(el);
+      if (el.closest('[aria-hidden="true"], .lp-scale__list') || !el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      const bg = bgOf(el); if (!bg) continue;
+      const fg = blend(parse(cs.color), bg);
+      const L1 = lum(fg), L2 = lum(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      const size = parseFloat(cs.fontSize), weight = +cs.fontWeight || 400;
+      const large = size >= 24 || (size >= 18.66 && weight >= 700);
+      if (ratio < (large ? 3 : 4.5) - 0.01) bad.push(`${ratio.toFixed(2)}:1 "${walker.currentNode.textContent.trim().slice(0, 40)}" (${el.className || el.tagName})`);
+    }
+    return bad;
+  };
+
+  for (const vp of Object.keys(VIEWPORTS)) {
+    await test(`landing/index.html @ ${vp}: loads with no errors or missing assets, no sideways scroll, AA text contrast in light and dark`, async () => {
+      const ctx = await context(vp);
+      const page = await open(ctx, 'landing/index.html');
+      await page.waitForSelector('#scaleList li', { timeout: 8000 });
+      await wait(300);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 1, 'page scrolls sideways by ' + overflow + 'px');
+      assert.strictEqual(await page.locator('h1').count(), 1);
+      assert.strictEqual(await page.getAttribute('meta[name="robots"]', 'content'), 'noindex, nofollow', 'beta page should stay out of search until launch');
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+        await wait(100);
+        const bad = await page.evaluate(contrastScan);
+        assert.deepStrictEqual(bad, [], `${theme}: text below WCAG AA:\n` + bad.join('\n'));
+      }
+      await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+      for (const href of await page.$$eval('a[href]', (as) => as.map((a) => a.href).filter((h) => !h.includes('#')))) {
+        const r = await page.request.get(href); assert.strictEqual(r.status(), 200, 'link broken: ' + href);
+      }
+      const video = await page.request.get(base + 'landing/media/aegisui-demo.mp4');
+      assert.strictEqual(video.status(), 200, 'demo video missing');
+      if (SHOTS) {
+        fs.mkdirSync(SHOTS, { recursive: true });
+        await page.screenshot({ path: path.join(SHOTS, `landing-${vp}-full.png`), fullPage: true });
+        await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+        await wait(100);
+        await page.screenshot({ path: path.join(SHOTS, `landing-${vp}-dark-full.png`), fullPage: true });
+      }
+      noProblems(page);
+      await ctx.close();
+    });
+  }
+
+  await test('landing: Studio teaser runs the real engine; presets, typed hex and bad input all behave', async () => {
+    const ctx = await context();
+    const page = await open(ctx, 'landing/index.html');
+    await page.waitForSelector('#scaleList li');
+    assert.strictEqual(await page.locator('#scaleList li').count(), 11);
+    assert.match(await page.textContent('#checksNum'), /^\d+ \/ \d+$/);
+    assert.match(await page.textContent('#peek'), /CLAUDE\.md/);
+    const primary = () => page.evaluate(() => getComputedStyle(document.getElementById('miniLight')).getPropertyValue('--t-primary').trim());
+    const before = await primary();
+    await page.click('.lp-preset[data-hex="#7c3aed"]');
+    assert.strictEqual(await page.inputValue('#brandHex'), '#7c3aed');
+    assert.strictEqual(await page.getAttribute('.lp-preset[data-hex="#7c3aed"]', 'aria-pressed'), 'true');
+    assert.notStrictEqual(await primary(), before, 'preview did not repaint');
+    await page.fill('#brandHex', '0f766e');
+    await page.waitForFunction(() => document.querySelector('.lp-preset[data-hex="#0f766e"]').getAttribute('aria-pressed') === 'true');
+    await page.fill('#brandHex', '#zzz');
+    await page.dispatchEvent('#brandHex', 'change');
+    assert.strictEqual(await page.getAttribute('#brandHex', 'aria-invalid'), 'true');
+    assert.match(await page.textContent('#brandHexHelp'), /isn.t a hex colour/);
+    noProblems(page);
+    await ctx.close();
+  });
+
+  await test('landing: early-access form validates, works from the keyboard and says honestly that nothing was saved', async () => {
+    const ctx = await context();
+    const page = await open(ctx, 'landing/index.html');
+    await page.click('.lp-form__submit');
+    assert.strictEqual(await page.getAttribute('#suEmail', 'aria-invalid'), 'true');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'suEmail');
+    assert.match(await page.textContent('#suEmailErr'), /Enter your email/);
+    await page.fill('#suEmail', 'not-an-email');
+    await page.keyboard.press('Enter');
+    assert.match(await page.textContent('#suEmailErr'), /doesn.t look right/);
+    await page.fill('#suEmail', 'beta@example.com');
+    assert.strictEqual(await page.getAttribute('#suEmail', 'aria-invalid'), null);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('suStatus').textContent.length > 0);
+    assert.match(await page.textContent('#suStatus'), /nothing was saved/);
+    const stored = await page.evaluate(() => JSON.stringify(Object.assign({}, localStorage)));
+    assert.ok(!stored.includes('beta@example.com'), 'email must not be stored in the browser');
+    noProblems(page);
+    await ctx.close();
+  });
+
   const outside = log.filter((l) => l.status === 404);
   await test('no request escaped the /aegis-ui-engine/ mount or hit a missing file', () => {
     assert.deepStrictEqual(outside.map((l) => l.path), []);
