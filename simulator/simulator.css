@@ -77,9 +77,10 @@ body.sim {
   flex-direction: column;
 }
 .sim h1, .sim h2, .sim h3, .sim p { margin: 0; }
-.sim :where(button, input, select, textarea) { font: inherit; color: inherit; }
+/* The simulated workspace (#ws) shows the preset's own components, so these app-chrome resets stop at it. */
+.sim :where(button, input, select, textarea):not(.ws *) { font: inherit; color: inherit; }
 .sim code { font-family: var(--sim-mono); font-size: 0.9em; }
-.sim :where(a, button, input, select, summary, [tabindex]):focus-visible {
+.sim :where(a, button, input, select, summary, [tabindex]):not(.ws, .ws *):focus-visible {
   outline: 3px solid var(--sim-focus);
   outline-offset: 2px;
 }
