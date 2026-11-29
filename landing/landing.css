@@ -134,7 +134,8 @@
 .lp-form__fine { font-size: var(--text-xs); color: var(--color-text-3); text-align: center; }
 
 /* ---------- FAQ ---------- */
-.lp-faq { display: grid; gap: var(--space-3); max-width: 820px; }
+.lp-faq { display: grid; gap: var(--space-3); }
+.lp-faq > * { width: 100%; max-width: 820px; }
 .lp-faq .section__head { margin-bottom: var(--space-5); }
 .lp-q { padding: 0; }
 .lp-q summary { cursor: pointer; padding: var(--space-4) var(--space-5); font-weight: var(--weight-semibold); min-height: 24px; list-style-position: inside; }
