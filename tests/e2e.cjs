@@ -794,6 +794,7 @@ async function test(name, fn) {
       const page = await open(ctx, 'landing/privacy.html');
       const text = await page.textContent('main');
       for (const re of [/What we collect/, /Why we use it/, /Where it is stored/, /Supabase/, /United States/, /delete/i, /How long we keep it/]) assert.match(text, re);
+      assert.strictEqual(await page.getAttribute('#privacyContact a', 'href'), 'mailto:aegisui.support@gmail.com', 'privacy contact is shown');
       assert.strictEqual(await page.locator('h1').count(), 1);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 1, 'page scrolls sideways by ' + overflow + 'px');

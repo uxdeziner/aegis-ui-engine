@@ -13,6 +13,6 @@
     supabaseUrl: 'https://iplkxenbxplaxgfscoal.supabase.co',
     supabaseKey: 'sb_publishable_EFh_LGso460A5IxHknRDCQ__e7fC4Dp',
     // Address shown on the privacy page for questions and deletion requests.
-    contactEmail: ''
+    contactEmail: 'aegisui.support@gmail.com'   // shown on the privacy page for data requests
   });
 })(typeof window !== 'undefined' ? window : globalThis);
