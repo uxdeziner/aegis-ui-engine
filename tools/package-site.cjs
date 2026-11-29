@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(ROOT, process.argv[2] || '_site');
 
 // Top-level entries that never ship.
-const SKIP_TOP = new Set(['.git', '.github', 'node_modules', 'tests', 'tools', 'docs', 'launch-kit', 'package.json', 'package-lock.json', path.basename(OUT)]);
+const SKIP_TOP = new Set(['.git', '.github', 'node_modules', 'tests', 'tools', 'docs', 'launch-kit', 'supabase', 'package.json', 'package-lock.json', path.basename(OUT)]);
 // Directory names that never ship, at any depth (test suites, generators).
 const SKIP_DIR = new Set(['test', 'tests', 'build']);
 const SKIP_PATH = new Set([path.join('cli', 'tools')]);

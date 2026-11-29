@@ -36,6 +36,8 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.2-1.8-1.2-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7" r="1.4" fill="currentColor"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -60,6 +62,9 @@
       </nav>
       <button class="btn btn--ghost theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">
         <svg aria-hidden="true"><use href="#i-moon"/></svg><span class="lp-hide-sm">Theme</span>
+      </button>
+      <button class="btn btn--ghost lp-account-btn" id="accountBtn" type="button" aria-haspopup="dialog" aria-controls="accountDialog" aria-label="Sign in">
+        <svg aria-hidden="true"><use href="#i-user"/></svg><span class="lp-hide-sm" id="accountBtnText">Sign in</span>
       </button>
       <a class="btn btn--primary lp-header-cta" href="#access">Get early access</a>
     </div>
@@ -278,9 +283,8 @@
           </ul>
         </div>
 
-        <!-- SIGNUP PLACEHOLDER. The form is real UI but sends nothing yet.
-             When Supabase is set up, landing.js → SIGNUP.submit() is the one
-             place to wire it (insert into the leads table, then email a link). -->
+        <!-- Saves to the Supabase "signups" table through shared/aegis-auth.js
+             (visitors can add a row; nobody can read the list from the site). -->
         <form class="card lp-form" id="signupForm" novalidate>
           <div class="field">
             <label class="field__label" for="suEmail">Work email</label>
@@ -300,7 +304,7 @@
           </div>
           <button class="btn btn--primary lp-btn-lg lp-form__submit" type="submit">Request early access</button>
           <p class="lp-form__status" id="suStatus" role="status" aria-live="polite"></p>
-          <p class="lp-form__fine">No spam. One email when your invite is ready.</p>
+          <p class="lp-form__fine">No spam. One email when your invite is ready. <a href="privacy.html">How we use your email</a></p>
         </form>
       </div>
     </section>
@@ -324,13 +328,56 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <span>AegisUI · private beta. Built on the tokens it generates.</span>
-      <a href="../showcase/showcase.html">Read the case study</a>
+      <span class="lp-footer-links"><a href="privacy.html">Privacy</a><a href="../showcase/showcase.html">Read the case study</a></span>
     </div>
   </footer>
+
+  <!-- ================= SIGN IN / ACCOUNT ================= -->
+  <dialog class="card lp-dialog" id="accountDialog" aria-labelledby="accountTitle">
+    <div class="lp-dialog__head">
+      <h2 class="lp-dialog__title" id="accountTitle">Sign in to AegisUI</h2>
+      <button class="btn btn--ghost lp-dialog__close" type="button" id="accountClose" aria-label="Close">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <!-- Signed out: ask for an email -->
+    <form class="lp-dialog__body" id="signinForm" novalidate data-view="signed-out">
+      <p class="lp-dialog__lede">No password. We'll email you a link that signs you in.</p>
+      <div class="field">
+        <label class="field__label" for="siEmail">Email</label>
+        <input class="input lp-input-lg" id="siEmail" name="email" type="email" autocomplete="email" required aria-describedby="siEmailErr">
+        <p class="lp-error" id="siEmailErr" hidden></p>
+      </div>
+      <button class="btn btn--primary lp-btn-lg lp-form__submit" type="submit">Email me a sign-in link</button>
+      <p class="lp-form__status" id="siStatus" role="status" aria-live="polite"></p>
+      <p class="lp-form__fine">New here? <a href="#access" data-close>Join the private beta</a> · <a href="privacy.html">Privacy</a></p>
+    </form>
+
+    <!-- Link sent -->
+    <div class="lp-dialog__body" id="signinSent" data-view="sent" hidden>
+      <p class="lp-dialog__big"><svg aria-hidden="true"><use href="#i-mail"/></svg>Check your inbox.</p>
+      <p>We sent a sign-in link to <strong id="siSentTo"></strong>. It works once, for one hour. Open it on this device to sign in here.</p>
+      <p class="lp-dialog__muted">Nothing there after a minute? Check spam, or try again.</p>
+      <button class="btn btn--secondary" type="button" id="siAgain">Use a different email</button>
+    </div>
+
+    <!-- Signed in -->
+    <div class="lp-dialog__body" id="accountView" data-view="signed-in" hidden>
+      <p class="lp-dialog__big"><svg aria-hidden="true"><use href="#i-check"/></svg>You're signed in.</p>
+      <p>Signed in as <strong id="accountEmail"></strong>.</p>
+      <p class="lp-dialog__muted">Your account is ready for the private beta. We'll email you when your invite and 7-day Pro trial are ready.</p>
+      <button class="btn btn--secondary" type="button" id="signOutBtn">Sign out</button>
+    </div>
+  </dialog>
+  <p class="lp-sr-only" id="authAnnounce" role="status" aria-live="polite"></p>
 
   <script src="../js/color.js"></script>
   <script src="../js/tokens.js"></script>
   <script src="../js/compiler.js"></script>
+  <script src="../vendor/supabase.js"></script>
+  <script src="../shared/aegis-config.js"></script>
+  <script src="../shared/aegis-auth.js"></script>
   <script src="landing.js"></script>
 </body>
 </html>
