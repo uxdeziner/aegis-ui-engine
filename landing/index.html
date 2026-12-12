@@ -67,7 +67,7 @@
       <button class="btn btn--ghost lp-account-btn" id="accountBtn" type="button" aria-haspopup="dialog" aria-controls="accountDialog" aria-label="Sign in">
         <svg aria-hidden="true"><use href="#i-user"/></svg><span class="lp-hide-sm" id="accountBtnText">Sign in</span>
       </button>
-      <a class="btn btn--primary lp-header-cta" href="#access">Get early access</a>
+      <a class="btn btn--primary lp-header-cta" id="accessCta" href="#access">Get early access</a><a class="btn btn--primary lp-header-cta" id="openAppBtn" href="../index.html" hidden>Open AegisUI</a>
     </div>
   </header>
 
@@ -272,7 +272,7 @@
             </div>
           </div>
         </div>
-        <p class="lp-try__more pm-cta-row">Want the whole Studio, with type, spacing and motion? <button type="button" class="btn btn--secondary pm-join">Create a free account</button></p>
+        <p class="lp-try__more pm-cta-row">The full Studio, Auditor, AI rule files and exports open for private-beta members. <button type="button" class="btn btn--secondary pm-join">Create a free account</button></p>
       </div>
     </section>
 
@@ -295,7 +295,7 @@
           <span class="eyebrow">FAQ</span>
           <h2 id="faq-title">Questions designers ask first.</h2>
         </div>
-        <details class="card lp-q"><summary>Do I need to sign up to try it?</summary><p>No. The Studio on this page and the full Studio work without an account. Once sign-in opens, the Auditor, the AI rule files and the exports come with an early-access account.</p></details>
+        <details class="card lp-q"><summary>Do I need to sign up to try it?</summary><p>No. The live preview on this page works without an account. The full Studio, the Auditor, the AI rule files and the exports open for private-beta members, so create a free account to use them.</p></details>
         <details class="card lp-q"><summary>Does my work leave my browser?</summary><p>The Studio and the token engine run entirely in your browser. Nothing you type in them is uploaded.</p></details>
         <details class="card lp-q"><summary>Which AI tools does it work with?</summary><p>Claude Code reads <code>CLAUDE.md</code>, Cursor reads <code>.cursorrules</code>, and many other agents read <code>AGENTS.md</code>. There's also a plain system prompt for anything else.</p></details>
         <details class="card lp-q"><summary>Do I need a framework?</summary><p>No. The output is plain CSS variables and W3C design tokens, so it works with React, Vue, Svelte, Tailwind or plain HTML.</p></details>
@@ -347,7 +347,7 @@
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <span>AegisUI · private beta. Built on the tokens it generates.</span>
-      <span class="lp-footer-links"><a href="privacy.html">Privacy</a><a href="../showcase/showcase.html">Read the case study</a></span>
+      <span class="lp-footer-links"><a href="privacy.html">Privacy</a></span>
     </div>
   </footer>
 
