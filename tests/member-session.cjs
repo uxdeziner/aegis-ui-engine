@@ -9,7 +9,8 @@
  * browser (on app pages only; the landing page starts signed out, as a real
  * visitor would), and Supabase's "who is this?" check answers locally with that
  * member. Tests never reach the real Supabase project.
- * Pass { member: false } to newContext/newPage for a signed-out visitor.
+ * Pass { member: false } to newContext/newPage for a signed-out visitor, and
+ * { tour: true } for a member who has not seen the first-run tour yet.
  */
 'use strict';
 
@@ -24,13 +25,19 @@ function session(expiresInSec = 3600) {
 }
 
 /** Save a member session in the browser before any app page script runs (only if none is there). */
-async function seed(target, s = session()) {
-  await target.addInitScript((value) => {
+async function seed(target, s = session(), opts = {}) {
+  await target.addInitScript(({ value, tour }) => {
     try {
       if (/\/landing\//.test(location.pathname)) return;
       if (!localStorage.getItem('aegis-auth')) localStorage.setItem('aegis-auth', value);
+      // Members in these tests have already seen the first-run tour (shared/aegis-tour.js),
+      // so it does not cover the page; the tour has its own tests with { tour: true }.
+      if (!tour) {
+        const id = JSON.parse(localStorage.getItem('aegis-auth')).user.id;
+        if (!localStorage.getItem('aegis-tour:v1:' + id)) localStorage.setItem('aegis-tour:v1:' + id, '{"how":"test"}');
+      }
     } catch (e) {}
-  }, JSON.stringify(s));
+  }, { value: JSON.stringify(s), tour: !!opts.tour });
 }
 
 /** Answer the gate's check (GET /auth/v1/user) with the member; other Supabase calls fall through. */
@@ -44,22 +51,22 @@ async function answerUser(target, status = 200) {
   });
 }
 
-async function makeMember(target) { await seed(target); await answerUser(target); }
+async function makeMember(target, opts = {}) { await seed(target, session(), opts); await answerUser(target); }
 
 /** Wrap a Playwright browser so new contexts and pages are signed-in members by default. */
 function asMembers(browser) {
   const newContext = browser.newContext.bind(browser);
   const newPage = browser.newPage.bind(browser);
   browser.newContext = async (opts = {}) => {
-    const { member = true, ...rest } = opts;
+    const { member = true, tour = false, ...rest } = opts;
     const ctx = await newContext(rest);
-    if (member) await makeMember(ctx);
+    if (member) await makeMember(ctx, { tour });
     return ctx;
   };
   browser.newPage = async (opts = {}) => {
-    const { member = true, ...rest } = opts;
+    const { member = true, tour = false, ...rest } = opts;
     const page = await newPage(rest);
-    if (member) await makeMember(page);
+    if (member) await makeMember(page, { tour });
     return page;
   };
   return browser;
