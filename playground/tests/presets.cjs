@@ -3,7 +3,7 @@ const BASE = process.env.PG_URL;
 const out = []; const ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' :: ' + JSON.stringify(x) : ''));
 const ready = async p => { await p.waitForFunction(() => { const d = document.getElementById('pg-frame').contentDocument; return d && d.body && d.body.hasAttribute('data-pg-ready'); }); await p.waitForTimeout(150); };
 (async () => {
-  const b = await chromium.launch();
+  const b = require('../../tests/member-session.cjs').asMembers(await chromium.launch()); // members-only page (shared/aegis-gate.js)
   async function withStore(setup, url = BASE, route) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
     const p = await ctx.newPage(); const errs = [];

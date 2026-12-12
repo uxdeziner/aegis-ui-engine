@@ -226,6 +226,10 @@
     accountBtnText.textContent = label;
     accountBtn.setAttribute('aria-label', user ? 'Account, signed in as ' + (user.email || '') : 'Sign in');
     accountBtn.classList.toggle('is-signed-in', !!user);
+    var accessCta = document.getElementById('accessCta');
+    var openAppBtn = document.getElementById('openAppBtn');
+    if (accessCta) accessCta.hidden = !!user;
+    if (openAppBtn) openAppBtn.hidden = !user;
     document.getElementById('accountEmail').textContent = user ? user.email || '' : '';
     if (dialog.open) {
       if (user && siForm.hidden === false) show('signed-in');
@@ -304,10 +308,38 @@
     });
   });
 
+  /* Visitors sent here by the beta gate on an app page carry ?next=<page>.
+     Members go straight back there; everyone else is offered sign-in. Only
+     plain relative paths to pages of this site are accepted. */
+  var nextMatch = /[?&]next=([^&#]*)/.exec(location.search);
+  var nextPage = null;
+  if (nextMatch) {
+    try { nextPage = decodeURIComponent(nextMatch[1]); } catch (e) { nextPage = null; }
+    if (nextPage === '' || /^[?#]/.test(nextPage)) nextPage = 'index.html' + (nextPage || '');
+    if (nextPage && (!/^[A-Za-z0-9][\w\-./]*\.html(?:[?#][^\s]*)?$/.test(nextPage) || /\.\.|\/\//.test(nextPage) || /^landing\//.test(nextPage))) nextPage = null;
+  }
+  var siteRoot = new URL('../', location.href).href;
+  if (nextPage) {
+    ['openAppBtn', 'accountOpenApp'].forEach(function (id) { var el = document.getElementById(id); if (el) el.setAttribute('href', '../' + nextPage); });
+  }
+  var tryMoreSignin = document.getElementById('tryMoreSignin');
+  if (tryMoreSignin) tryMoreSignin.addEventListener('click', function (e) { e.preventDefault(); openDialog(); });
+
   if (AUTH && AUTH.configured) {
     var greeted = false;
+    var firstState = true;
     AUTH.onChange(function (user, event) {
       renderAccount(user);
+      var first = firstState;
+      firstState = false;
+      if (nextPage && user) {
+        location.replace(siteRoot + nextPage);
+        return;
+      }
+      if (nextMatch && !user && first && !AUTH.linkError) {
+        openDialog('signed-out');
+        setStatus(siStatus, 'AegisUI is in private beta. Sign in with your invited email to open it, or join the list on this page.');
+      }
       if (user && AUTH.arrivedFromLink && !greeted && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
         greeted = true;
         if (/access_token=/.test(location.hash) && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
