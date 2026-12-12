@@ -447,7 +447,7 @@ async function test(name, fn) {
     }
     // Aliases resolve, unknown ids don't, and the page writes no storage (the sign-in session is the gate's, not the page's).
     assert.deepStrictEqual(await page.evaluate(() => [window.AegisCliPage.resolveId('gov'), window.AegisCliPage.resolveId('nope')]), ['gov-accessible', null]);
-    assert.deepStrictEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'aegis-auth')), []);
+    assert.deepStrictEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'aegis-auth' && !k.startsWith('aegis-tour:'))), []);
     noProblems(page);
     await ctx.close();
   });
@@ -904,6 +904,101 @@ async function test(name, fn) {
     const other = await open(ctx, 'landing/index.html');
     await other.evaluate(() => localStorage.removeItem('aegis-auth'));
     await app.waitForURL(/\/landing\/index\.html\?next=auditor%2Fauditor\.html/, { timeout: 8000 });
+    await ctx.close();
+  });
+
+  /* ───────── First-run tour (shared/aegis-tour.js) ───────── */
+  for (const vp of Object.keys(VIEWPORTS)) {
+    await test(`tour @ ${vp}: shows once for a new member, walks 6 steps with each target in view, then Tour replays it and Esc skips`, async () => {
+      const ctx = await context(vp, { tour: true });
+      const page = await open(ctx, 'index.html');
+      await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
+      const state = () => page.evaluate(() => {
+        const box = (n) => { if (!n) return null; const r = n.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const spot = document.querySelector('.aegis-tour__spot');
+        return {
+          count: document.getElementById('aegis-tour-count').textContent,
+          title: document.getElementById('aegis-tour-title').textContent,
+          focus: document.activeElement && document.activeElement.id,
+          inert: document.getElementById('split').inert,
+          card: box(document.querySelector('.aegis-tour__card')),
+          spot: spot && !spot.hidden ? box(spot) : null,
+          vw: document.documentElement.clientWidth, vh: window.innerHeight,
+          back: document.querySelector('[data-tour="back"]').hidden,
+          next: document.querySelector('[data-tour="next"]').textContent
+        };
+      });
+      const inView = (b, s, what) => assert.ok(b.l >= -1 && b.t >= -1 && b.r <= s.vw + 1 && b.b <= s.vh + 1, `${what} is outside the window: ${JSON.stringify(b)} in ${s.vw}x${s.vh}`);
+      const overlap = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+      for (let i = 0; i < 6; i++) {
+        const s = await state();
+        assert.strictEqual(s.count, `Step ${i + 1} of 6`);
+        assert.strictEqual(s.focus, 'aegis-tour-title', 'focus should move to the step title');
+        assert.ok(s.inert, 'the page behind the tour should be inert');
+        assert.strictEqual(s.back, i === 0, 'Back shows from step 2');
+        inView(s.card, s, 'tour card');
+        if (i === 0) {
+          assert.strictEqual(s.spot, null, 'welcome step has no spotlight');
+          assert.strictEqual(s.next, 'Start tour');
+        } else {
+          assert.ok(s.spot && s.spot.w > 8 && s.spot.h > 8, `step ${i + 1} (${s.title}) should spotlight its target`);
+          inView(s.spot, s, 'spotlight');
+          if (vp === 'desktop') assert.ok(!overlap(s.card, s.spot), `step ${i + 1}: card covers its target`);
+          else assert.ok(s.spot.t + Math.min(s.spot.h, 40) <= s.card.t, `step ${i + 1}: bottom card covers its target`);
+        }
+        if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `tour-${vp}-step${i + 1}.png`) }); }
+        if (i === 5) assert.strictEqual(s.next, 'Finish');
+        // Mix mouse and keyboard: Tab from the title reaches the buttons, Enter presses Next.
+        if (i % 2) await page.click('[data-tour="next"]');
+        else { await page.focus('[data-tour="next"]'); await page.keyboard.press('Enter'); }
+      }
+      await page.waitForSelector('.aegis-tour', { state: 'detached' });
+      const after = await page.evaluate(() => ({ focus: document.activeElement.id, inert: document.getElementById('split').inert, done: JSON.parse(localStorage.getItem(window.AegisTour.key()) || 'null') }));
+      assert.strictEqual(after.focus, 'btn-tour', 'focus should land on the Tour button');
+      assert.strictEqual(after.inert, false, 'page should be usable again');
+      assert.strictEqual(after.done && after.done.how, 'finished');
+
+      // Remembered: a reload does not show it again.
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      assert.strictEqual(await page.$('.aegis-tour'), null, 'tour showed again after it was finished');
+
+      // Replay from the top bar; focus is trapped in the card; Esc skips.
+      await page.click('#btn-tour');
+      await page.waitForSelector('.aegis-tour__card');
+      assert.strictEqual((await state()).count, 'Step 1 of 6');
+      for (let k = 0; k < 4; k++) await page.keyboard.press('Tab');
+      assert.ok(await page.evaluate(() => !!document.activeElement.closest('.aegis-tour__card')), 'focus left the tour card');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.aegis-tour', { state: 'detached' });
+      assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'btn-tour');
+
+      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(sideways <= 1, 'Studio scrolls sideways by ' + sideways + 'px with the Tour button');
+      noProblems(page);
+      await ctx.close();
+    });
+  }
+
+  await test('tour: skipping counts as done, the record is per member, and ?tour=1 / ?tour=0 force or hide it', async () => {
+    const ctx = await context('desktop', { tour: true });
+    const page = await open(ctx, 'index.html');
+    await page.waitForSelector('.aegis-tour__card');
+    await page.click('[data-tour="skip"]');
+    await page.waitForSelector('.aegis-tour', { state: 'detached' });
+    const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('aegis-tour:')));
+    assert.deepStrictEqual(keys, ['aegis-tour:v1:' + member.USER.id]);
+    await page.goto(base + 'index.html?tour=1', { waitUntil: 'load' });
+    await page.waitForSelector('.aegis-tour__card');
+    await page.keyboard.press('Escape');
+    // A different member in the same browser still gets the tour.
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('aegis-auth')); s.user = { ...s.user, id: 'another-member' }; localStorage.setItem('aegis-auth', JSON.stringify(s)); });
+    await page.goto(base + 'index.html?tour=0', { waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    assert.strictEqual(await page.$('.aegis-tour'), null, '?tour=0 should hide it');
+    await page.goto(base + 'index.html', { waitUntil: 'load' });
+    await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
+    noProblems(page);
     await ctx.close();
   });
 

@@ -50,6 +50,16 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser integration tests
         run: npm run test:e2e
+        env:
+          SHOTS: shots
+      - name: Keep the screenshots for review
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Browser tests against the packaged site (what Pages deploys)
         if: success() || failure()
         run: |
