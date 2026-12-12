@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const URL = process.env.PG_URL;
 (async () => {
-  const b = await chromium.launch();
+  const b = require('../../tests/member-session.cjs').asMembers(await chromium.launch()); // members-only page (shared/aegis-gate.js)
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = [];
   const isExternal = t => /fonts\.(googleapis|gstatic)|ERR_|net::/.test(t);
