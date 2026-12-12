@@ -3,7 +3,7 @@ const URL = process.env.PG_URL;
 const out = [];
 const ok = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? ' :: ' + JSON.stringify(extra) : ''));
 (async () => {
-  const b = await chromium.launch();
+  const b = require('../../tests/member-session.cjs').asMembers(await chromium.launch()); // members-only page (shared/aegis-gate.js)
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage();
   const errs = [];

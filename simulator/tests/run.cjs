@@ -55,7 +55,8 @@ function check(name, cond, extra) {
   const srv = await serve();
   const origin = 'http://127.0.0.1:' + srv.address().port;
   const PAGE = origin + BASE + 'simulator/simulator.html';
-  const browser = await chromium.launch();
+  // Members-only page (shared/aegis-gate.js): run as a signed-in member.
+  const browser = require('../../tests/member-session.cjs').asMembers(await chromium.launch());
   const problems = [];
   const watch = (page, label) => {
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(label + ' console.' + m.type() + ': ' + m.text()); });

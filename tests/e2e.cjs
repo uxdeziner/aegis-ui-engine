@@ -18,6 +18,7 @@ const path = require('path');
 const fs = require('fs');
 const assert = require('assert');
 const { start } = require('./serve.cjs');
+const member = require('./member-session.cjs');
 
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) {
@@ -58,14 +59,16 @@ async function test(name, fn) {
 (async () => {
   const t0 = Date.now();
   const { server, log, base } = await start(0);
-  const browser = await chromium.launch();
+  // App pages are members-only (shared/aegis-gate.js): contexts start as a signed-in member unless { member: false }.
+  const browser = member.asMembers(await chromium.launch());
 
   /** New isolated context: external hosts (Google Fonts) are answered locally so runs are deterministic. */
-  async function context(vp = 'desktop') {
-    const ctx = await browser.newContext({ viewport: { width: VIEWPORTS[vp].width, height: VIEWPORTS[vp].height }, isMobile: !!VIEWPORTS[vp].isMobile, hasTouch: !!VIEWPORTS[vp].hasTouch, acceptDownloads: true });
+  async function context(vp = 'desktop', extra = {}) {
+    const ctx = await browser.newContext({ ...extra, viewport: { width: VIEWPORTS[vp].width, height: VIEWPORTS[vp].height }, isMobile: !!VIEWPORTS[vp].isMobile, hasTouch: !!VIEWPORTS[vp].hasTouch, acceptDownloads: true });
     await ctx.route('**/*', (route) => {
       const u = new URL(route.request().url());
       if (u.hostname === '127.0.0.1' || u.protocol === 'data:' || u.protocol === 'blob:') return route.continue();
+      if (u.origin === member.SUPABASE) return route.fallback(); // the member-session check answers these
       external.add(u.hostname);
       return route.fulfill({ status: 200, contentType: /css/.test(u.pathname) || u.hostname === 'fonts.googleapis.com' ? 'text/css' : 'application/octet-stream', body: '' });
     });
@@ -442,9 +445,9 @@ async function test(name, fn) {
       assert.strictEqual(await page.textContent('#cl-exit'), 'Exit 1');
       assert.strictEqual(await page.getAttribute('#cl-out', 'aria-invalid'), 'true');
     }
-    // Aliases resolve, unknown ids don't, and the page writes no storage.
+    // Aliases resolve, unknown ids don't, and the page writes no storage (the sign-in session is the gate's, not the page's).
     assert.deepStrictEqual(await page.evaluate(() => [window.AegisCliPage.resolveId('gov'), window.AegisCliPage.resolveId('nope')]), ['gov-accessible', null]);
-    assert.strictEqual(await page.evaluate(() => localStorage.length), 0);
+    assert.deepStrictEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== 'aegis-auth')), []);
     noProblems(page);
     await ctx.close();
   });
@@ -812,6 +815,100 @@ async function test(name, fn) {
       await ctx.close();
     });
   }
+
+  /* ───────── Private-beta gate: app pages are for signed-in members only ───────── */
+  const nextOf = (url) => new URL(url).searchParams.get('next');
+  await test('beta gate: a signed-out visitor to any app page (or the site root) lands on sign-in, never sees the app', async () => {
+    const ctx = await context('desktop', { member: false });
+    for (const rel of PAGES.map((p) => p.path).concat([''])) {
+      const page = await ctx.newPage();
+      const problems = [];
+      page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
+      page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+      const rendered = [];
+      page.on('framenavigated', (fr) => { if (fr === page.mainFrame()) rendered.push(fr.url()); });
+      await page.goto(base + rel, { waitUntil: 'commit' });
+      await page.waitForURL(/\/landing\/index\.html\?next=/, { timeout: 8000 });
+      await page.waitForFunction(() => document.getElementById('accountDialog').open, null, { timeout: 8000 });
+      assert.strictEqual(nextOf(page.url()), rel, 'next should name the page the visitor asked for');
+      assert.match(page.url(), /gate=signin/);
+      assert.match(await page.textContent('#siStatus'), /private beta/);
+      assert.ok(await page.isVisible('#signinForm'), rel + ': sign-in form not offered');
+      assert.strictEqual(await page.$('nav.aegis-nav'), null, rel + ': app navigation rendered');
+      assert.deepStrictEqual(problems, [], rel + ':\n' + problems.join('\n'));
+      await page.close();
+    }
+    await ctx.close();
+  });
+
+  await test('beta gate: a signed-in member is sent back to the page they asked for; unsafe "next" values are ignored', async () => {
+    const ctx = await context();
+    const page = await ctx.newPage();
+    const problems = [];
+    page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
+    await page.addInitScript((v) => { try { if (!localStorage.getItem('aegis-auth')) localStorage.setItem('aegis-auth', v); } catch (e) {} }, JSON.stringify(member.session()));
+    await page.goto(base + 'landing/index.html?next=' + encodeURIComponent('auditor/auditor.html') + '&gate=signin', { waitUntil: 'commit' });
+    await page.waitForURL(/\/auditor\/auditor\.html$/, { timeout: 8000 });
+    await page.waitForSelector('#score-num', { state: 'attached', timeout: 8000 });
+    for (const bad of ['https://evil.example/x.html', '//evil.example/x.html', '../../x.html', 'javascript:alert(1)']) {
+      await page.goto(base + 'landing/index.html?next=' + encodeURIComponent(bad), { waitUntil: 'load' });
+      await page.waitForFunction(() => !document.getElementById('openAppBtn').hidden, null, { timeout: 8000 });
+      await wait(400);
+      assert.match(page.url(), /\/landing\/index\.html\?next=/, 'followed an unsafe next: ' + bad);
+      assert.strictEqual(await page.getAttribute('#openAppBtn', 'href'), '../index.html');
+    }
+    // Signed in: the header offers the app instead of the sign-up button
+    assert.ok(await page.isHidden('#accessCta'));
+    assert.deepStrictEqual(problems, [], problems.join('\n'));
+    await ctx.close();
+  });
+
+  await test('beta gate: an expired session is renewed and the member returns; a session Supabase rejects is removed', async () => {
+    // Expired: the landing page renews it with the refresh token, then goes back.
+    {
+      const ctx = await context('desktop', { member: false });
+      await member.answerUser(ctx);
+      const fresh = member.session();
+      let refreshed = 0;
+      await ctx.route(member.SUPABASE + '/auth/v1/token**', (route) => {
+        const req = route.request();
+        const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': req.headers()['access-control-request-headers'] || 'apikey, authorization, content-type, x-client-info' };
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        refreshed++;
+        return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(fresh) });
+      });
+      await member.seed(ctx, member.session(-120));
+      const page = await ctx.newPage();
+      await page.goto(base + 'presets/index.html', { waitUntil: 'commit' });
+      await page.waitForURL(/gate=renew/, { timeout: 8000 });
+      await page.waitForURL(/\/presets\/index\.html$/, { timeout: 8000 });
+      await page.waitForSelector('#g-stage .g-frame', { state: 'attached', timeout: 8000 });
+      assert.ok(refreshed >= 1, 'session was not renewed');
+      await ctx.close();
+    }
+    // Rejected by the server (revoked, forged): removed, then sign-in.
+    {
+      const ctx = await context('desktop', { member: false });
+      await member.seed(ctx);
+      await member.answerUser(ctx, 401);
+      const page = await ctx.newPage();
+      await page.goto(base + 'auditor/auditor.html', { waitUntil: 'commit' });
+      await page.waitForURL(/\/landing\/index\.html\?next=auditor%2Fauditor\.html&gate=signin/, { timeout: 8000 });
+      assert.strictEqual(await page.evaluate(() => localStorage.getItem('aegis-auth')), null, 'rejected session should be removed');
+      await page.waitForFunction(() => document.getElementById('accountDialog').open, null, { timeout: 8000 });
+      await ctx.close();
+    }
+  });
+
+  await test('beta gate: signing out in another tab closes the open app page', async () => {
+    const ctx = await context();
+    const app = await open(ctx, 'auditor/auditor.html');
+    await app.waitForSelector('#score-num', { state: 'attached' });
+    const other = await open(ctx, 'landing/index.html');
+    await other.evaluate(() => localStorage.removeItem('aegis-auth'));
+    await app.waitForURL(/\/landing\/index\.html\?next=auditor%2Fauditor\.html/, { timeout: 8000 });
+    await ctx.close();
+  });
 
   const outside = log.filter((l) => l.status === 404);
   await test('no request escaped the /aegis-ui-engine/ mount or hit a missing file', () => {

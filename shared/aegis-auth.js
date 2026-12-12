@@ -82,7 +82,13 @@
     if (!c) return Promise.resolve({ ok: false, status: 'not-configured' });
     var email = String(emailIn || '').trim().toLowerCase();
     if (!EMAIL_RE.test(email) || email.length > 254) return Promise.resolve({ ok: false, status: 'invalid' });
-    var back = root.location ? root.location.origin + root.location.pathname : undefined;
+    var back;
+    if (root.location) {
+      back = root.location.origin + root.location.pathname;
+      // Keep where the visitor was heading (an app page behind the beta gate) so the link brings them there.
+      var nm = /[?&]next=([^&#]*)/.exec(root.location.search || '');
+      if (nm) back += '?next=' + nm[1];
+    }
     return c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: back, shouldCreateUser: true } }).then(function (res) {
       var err = res && res.error;
       if (!err) return { ok: true, status: 'sent' };

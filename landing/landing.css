@@ -164,7 +164,7 @@
 .lp-dialog__big { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-lg); font-weight: var(--weight-semibold); color: var(--color-text) !important; }
 .lp-dialog__big svg { flex: none; width: 28px; height: 28px; padding: 5px; border-radius: var(--radius-pill); background: var(--color-action-soft); color: var(--color-action); }
 .lp-dialog__muted { font-size: var(--text-sm); color: var(--color-text-3) !important; }
-.lp-account-btn[hidden] { display: none; }
+.lp-account-btn[hidden], .lp-header-cta[hidden] { display: none; }
 
 /* ---------- Privacy page ---------- */
 .lp-legal { max-width: 720px; padding-top: var(--space-12); padding-bottom: var(--space-16); }
@@ -177,3 +177,6 @@
 .lp-legal a { color: var(--color-action); text-underline-offset: 2px; }
 .lp-legal__summary { margin-top: var(--space-6); padding: var(--space-5); }
 .lp-legal__summary p:first-child { margin-top: 0; }
+
+/* Signed-in members get a way into the app from the account dialog. */
+#accountOpenApp { margin-right: var(--space-2); }
