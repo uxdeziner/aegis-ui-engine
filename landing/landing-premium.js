@@ -84,12 +84,13 @@
   });
   if (scaleList && 'MutationObserver' in window) new MutationObserver(show).observe(scaleList, { childList: true });
 
-  /* 4. "Create a free account" buttons open the sign-in dialog, or the early-access form if sign-in is off. */
+  /* 4. "Get free access" buttons take visitors to the early-access form (sign-in emails only reach invited addresses for now). */
   Array.prototype.forEach.call(document.querySelectorAll('.pm-join'), function (b) {
     b.addEventListener('click', function () {
-      var acc = document.getElementById('accountBtn');
-      if (acc && !acc.hidden) acc.click();
-      else { var f = document.getElementById('suEmail'); location.hash = '#access'; if (f) f.focus(); }
+      var f = document.getElementById('suEmail');
+      var sec = document.getElementById('access');
+      if (sec) sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, reduce ? 0 : 450);
     });
   });
 })();
