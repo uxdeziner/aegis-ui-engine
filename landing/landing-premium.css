@@ -241,3 +241,5 @@ code { font-family: var(--font-mono, ui-monospace, monospace); }
 .pm-cta-row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--color-text-3); }
 .pm-cta-row--center { justify-content: center; }
 #try .lp-try__more { justify-content: center; }
+
+#openAppBtn[hidden], #accessCta[hidden] { display: none !important; }
