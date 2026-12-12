@@ -180,6 +180,7 @@
             <div><dt>Semantic HTML</dt><dd>41 → <b>90</b></dd></div>
             <div><dt>Hierarchy</dt><dd>55 → <b>100</b></dd></div>
           </dl>
+          <p class="pm-cta-row"><button type="button" class="btn btn--primary pm-join">Create a free account to audit your UI</button></p>
         </div>
       </div>
     </section>
@@ -197,6 +198,7 @@
           <article class="pm-tile pm-reveal"><p class="pm-eyebrow">Exports</p><h3>Ship it anywhere.</h3><p>CSS variables, W3C tokens, Figma token sync, a CLI and 12 starter presets.</p></article>
           <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Private by design</p><h3>Runs in your browser.</h3><p>No uploads and no framework lock-in. Your brand stays on your machine.</p></article>
         </div>
+        <p class="pm-cta-row pm-cta-row--center"><a class="btn btn--secondary" href="#try">Try the real engine below</a></p>
       </div>
     </section>
 
@@ -257,13 +259,20 @@
             </div>
 
             <div class="card lp-peek">
-              <div class="lp-peek__bar"><span><code>CLAUDE.md</code> for this colour</span><span class="badge badge--neutral"><svg aria-hidden="true"><use href="#i-lock"/></svg>Full file with early access</span></div>
-              <pre class="lp-peek__code" id="peek" tabindex="0" aria-label="First lines of the generated CLAUDE.md"></pre>
+              <div class="pm-tabs" role="tablist" aria-label="Files generated for this colour">
+                <button type="button" role="tab" class="pm-tab" aria-selected="true" aria-controls="peek" data-out="claude">CLAUDE.md</button>
+                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="cursor">.cursorrules</button>
+                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="agents">AGENTS.md</button>
+                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="css">variables.css</button>
+                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="json">tokens.json</button>
+              </div>
+              <pre class="lp-peek__code" id="peek" role="tabpanel" tabindex="0" aria-label="First lines of the generated file"></pre>
               <div class="lp-peek__fade" aria-hidden="true"></div>
+              <div class="pm-gate"><span>Live preview: first lines only. No downloads.</span><button type="button" class="btn btn--primary pm-join">Create a free account for full files</button></div>
             </div>
           </div>
         </div>
-        <p class="lp-try__more">Want the whole Studio, with type, spacing and motion? <a href="../index.html">Open the Studio</a>.</p>
+        <p class="lp-try__more pm-cta-row">Want the whole Studio, with type, spacing and motion? <button type="button" class="btn btn--secondary pm-join">Create a free account</button></p>
       </div>
     </section>
 
