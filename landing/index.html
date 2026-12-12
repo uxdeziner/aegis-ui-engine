@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,8 +7,8 @@
   <meta name="description" content="AegisUI turns one brand colour into a WCAG-checked design system and the rule files your AI coding agent reads, so generated UI ships on-brand from the first pass. Private beta.">
   <!-- Private beta: keep this page out of search results until launch. Remove before the public launch. -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d1626">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AegisUI">
@@ -25,9 +25,8 @@
   <!-- Base tokens and primitives are shared with the case study (showcase), so both pages stay on one system. -->
   <link rel="stylesheet" href="../showcase/showcase.css">
   <link rel="stylesheet" href="landing.css">
-  <link rel="stylesheet" href="landing-premium.css">
   <script>
-    /* The landing page is dark by design; it ignores the theme saved by the app pages. */
+    try { var t = localStorage.getItem("aegis-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   </script>
 </head>
 <body>
@@ -56,12 +55,12 @@
       </a>
       <nav class="site-nav" aria-label="Sections">
         <a href="#problem">Why</a>
-        <a href="#features">Product</a>
-        <a href="#demo">Film</a>
+        <a href="#features">What it does</a>
+        <a href="#demo">Demo</a>
         <a href="#try">Try it</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <button class="btn btn--ghost theme-toggle" id="themeToggle" type="button" hidden aria-label="Switch colour theme">
+      <button class="btn btn--ghost theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">
         <svg aria-hidden="true"><use href="#i-moon"/></svg><span class="lp-hide-sm">Theme</span>
       </button>
       <button class="btn btn--ghost lp-account-btn" id="accountBtn" type="button" aria-haspopup="dialog" aria-controls="accountDialog" aria-label="Sign in">
@@ -73,86 +72,111 @@
 
   <main id="main">
     <!-- ================= HERO ================= -->
-    <section class="pm-hero" id="top" aria-labelledby="hero-title">
-      <div class="pm-rings" aria-hidden="true"><span></span><span></span></div>
-      <div class="container pm-hero__inner">
-        <p class="pm-eyebrow pm-rise">Private beta · now open</p>
-        <h1 id="hero-title" class="pm-rise pm-d1">Your brand. Every agent. On system.</h1>
-        <p class="pm-lede pm-rise pm-d2">AegisUI turns one brand colour into a complete, WCAG-checked design system, then hands it to Claude Code, Cursor and every AI agent as rules they actually follow.</p>
-        <div class="pm-actions pm-rise pm-d3">
-          <a class="btn btn--primary pm-btn" href="#access">Get early access <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn pm-btn pm-btn--ghost" href="#demo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg>Watch the 40-second film</a>
-        </div>
-        <p class="pm-fine pm-rise pm-d3">Runs in your browser · WCAG 2.2 AA checked · Works with Claude Code, Cursor and AGENTS.md</p>
-
-        <div class="pm-stage" id="pmStage" aria-hidden="true">
-          <div class="pm-stack" id="pmStack">
-            <div class="pm-layer pm-layer--tokens">
-              <span class="pm-layer__tag">Layer 1 · Tokens</span>
-              <div class="pm-ramp"><i style="background:#eef4ff"></i><i style="background:#adc8ff"></i><i style="background:#4a83ea"></i><i style="background:#1d63d8"></i><i style="background:#123d88"></i><i style="background:#081a3c"></i></div>
-              <code class="pm-layer__code">--ae-color-action: var(--ae-primary-600);</code>
-            </div>
-            <div class="pm-layer pm-layer--light">
-              <span class="pm-layer__tag">Layer 2 · Light</span>
-              <span class="pm-inv__label">Invoice #2041</span><span class="pm-inv__amt">$4,280.00</span>
-              <span class="pm-inv__btns"><b class="pm-b1">Pay now</b><b class="pm-b2">Details</b></span>
-            </div>
-            <div class="pm-layer pm-layer--dark">
-              <span class="pm-layer__tag">Layer 3 · Dark</span>
-              <span class="pm-inv__label">Invoice #2041</span><span class="pm-inv__amt">$4,280.00</span>
-              <span class="pm-inv__btns"><b class="pm-b1">Pay now</b><b class="pm-b2">Details</b></span>
-            </div>
-            <span class="pm-chip pm-chip--a">WCAG AA ✓</span>
-            <span class="pm-chip pm-chip--b">--ae-color-action</span>
-            <span class="pm-chip pm-chip--c">CLAUDE.md</span>
+    <section class="hero lp-hero" id="top" aria-labelledby="hero-title">
+      <div class="container lp-hero__grid">
+        <div>
+          <span class="eyebrow">For designers and teams shipping with AI agents</span>
+          <h1 id="hero-title">The design system your AI agents actually follow.</h1>
+          <p class="hero__lede">AI coding agents write UI fast, and it all comes out generic: off-brand colours, failing contrast and a new border radius on every card. AegisUI turns one brand colour into a WCAG-checked design system plus the rule files your agent reads, so the first pass already looks like your product.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary lp-btn-lg" href="#access">Get early access <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--secondary lp-btn-lg" href="#try">Try the Studio</a>
           </div>
+          <ul class="hero__meta lp-meta" aria-label="Highlights">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Runs in your browser</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>WCAG 2.2 AA checked</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Claude Code, Cursor and any agent that reads AGENTS.md</li>
+          </ul>
         </div>
-      </div>
-    </section>
 
-    <section class="pm-strip" aria-label="Works with">
-      <div class="container pm-strip__inner">
-        <span class="pm-strip__lead">Works with</span><span>Claude Code</span><span>Cursor</span><span>AGENTS.md</span><span>Figma tokens</span><span>WCAG 2.2 AA</span>
+        <figure class="card lp-score" aria-labelledby="score-cap">
+          <figcaption id="score-cap" class="lp-score__cap">
+            <span class="lp-score__kicker">Auditor · built-in sample dashboard</span>
+            <span class="lp-score__title">One refactor, from AI slop to on-system</span>
+          </figcaption>
+          <div class="lp-score__big" aria-label="Score went from 29 to 93 out of 100">
+            <span class="lp-score__from">29</span>
+            <svg class="lp-score__arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <span class="lp-score__to">93</span>
+            <span class="lp-score__of">/ 100</span>
+          </div>
+          <dl class="lp-bars">
+            <div class="lp-bar"><dt>Token use</dt><dd><span class="lp-bar__track"><span class="lp-bar__before" style="--v:14"></span><span class="lp-bar__after" style="--v:82"></span></span><span class="lp-bar__num">14 → 82</span></dd></div>
+            <div class="lp-bar"><dt>WCAG</dt><dd><span class="lp-bar__track"><span class="lp-bar__before" style="--v:13"></span><span class="lp-bar__after" style="--v:100"></span></span><span class="lp-bar__num">13 → 100</span></dd></div>
+            <div class="lp-bar"><dt>Semantic HTML</dt><dd><span class="lp-bar__track"><span class="lp-bar__before" style="--v:41"></span><span class="lp-bar__after" style="--v:90"></span></span><span class="lp-bar__num">41 → 90</span></dd></div>
+            <div class="lp-bar"><dt>Hierarchy</dt><dd><span class="lp-bar__track"><span class="lp-bar__before" style="--v:55"></span><span class="lp-bar__after" style="--v:100"></span></span><span class="lp-bar__num">55 → 100</span></dd></div>
+          </dl>
+          <p class="lp-score__note">Scores from the Auditor's own “Div-Soup Dashboard” sample. Your results depend on your code.</p>
+        </figure>
       </div>
     </section>
 
     <!-- ================= PROBLEM ================= -->
-    <section class="pm-section" id="problem" aria-labelledby="problem-title">
+    <section class="section" id="problem" aria-labelledby="problem-title">
       <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow pm-eyebrow--warn">The problem</p>
-          <h2 id="problem-title">AI doesn’t write bad UI. It writes generic UI.</h2>
-          <p>Every prompt starts with zero brand context. New colours on every run, contrast that passes by accident, and every off-brand screen comes back to you as rework.</p>
+        <div class="section__head">
+          <span class="eyebrow">The problem</span>
+          <h2 id="problem-title">AI doesn't write bad UI. It writes <em>generic</em> UI.</h2>
+          <p>Every prompt starts with zero brand context. So every screen gets reviewed, rejected and regenerated, and your design system lives in a Figma file the agent never opens.</p>
         </div>
-        <div class="pm-compare">
-          <article class="pm-ba pm-ba--bad pm-reveal">
-            <p class="pm-ba__tag">Without AegisUI · score 29</p>
-            <div class="pm-slop" aria-hidden="true">
-              <span class="pm-slop__l">Invoice #2041</span><span class="pm-slop__a">$4,280.00</span>
-              <span class="pm-slop__btns"><b>Pay now</b><b>Details</b></span>
-            </div>
-            <ul><li>Random hex values, not your brand</li><li>Button text that fails contrast</li><li>A new style on every prompt</li></ul>
+        <div class="lp-grid-3">
+          <article class="card lp-pain">
+            <svg class="lp-pain__icon" aria-hidden="true"><use href="#i-x"/></svg>
+            <h3>New values on every run</h3>
+            <p>Colours, spacing and radii get invented each time, so no two screens match.</p>
           </article>
-          <article class="pm-ba pm-ba--good pm-reveal">
-            <p class="pm-ba__tag">With AegisUI · score 93</p>
-            <div class="pm-clean" aria-hidden="true">
-              <span class="pm-clean__l">Invoice #2041</span><span class="pm-clean__a">$4,280.00</span>
-              <span class="pm-clean__btns"><b>Pay now</b><b>Details</b></span>
-            </div>
-            <ul><li>Every value comes from your tokens</li><li>WCAG AA checked, light and dark</li><li>The same system on every run</li></ul>
+          <article class="card lp-pain">
+            <svg class="lp-pain__icon" aria-hidden="true"><use href="#i-x"/></svg>
+            <h3>Accessibility by accident</h3>
+            <p>Low-contrast text, colour-only status and unlabelled inputs slip through.</p>
+          </article>
+          <article class="card lp-pain">
+            <svg class="lp-pain__icon" aria-hidden="true"><use href="#i-x"/></svg>
+            <h3>Review becomes rework</h3>
+            <p>Designers end up checking hex codes instead of intent, and every loop costs more tokens.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ================= FILM ================= -->
-    <section class="pm-section pm-section--tight" id="demo" aria-labelledby="demo-title">
+    <!-- ================= FEATURES ================= -->
+    <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow">The 40-second film</p>
-          <h2 id="demo-title">Watch AI slop become on-brand UI.</h2>
+        <div class="section__head">
+          <span class="eyebrow">What AegisUI does</span>
+          <h2 id="features-title">Put your design system where the agent can read it.</h2>
+          <p>Start with a brand colour. Leave with tokens, rules and a score you can check in CI.</p>
         </div>
-        <figure class="pm-film pm-reveal">
+        <div class="lp-grid-2">
+          <article class="card lp-feature">
+            <div class="lp-feature__head"><svg aria-hidden="true"><use href="#i-palette"/></svg><h3>Studio</h3><span class="badge badge--success">Free</span></div>
+            <p>One brand colour becomes perceptual colour scales, type, spacing, radius, elevation and motion, in light and dark, with every text pairing checked against WCAG AA.</p>
+          </article>
+          <article class="card lp-feature">
+            <div class="lp-feature__head"><svg aria-hidden="true"><use href="#i-doc"/></svg><h3>AI rule files</h3><span class="badge badge--neutral"><svg aria-hidden="true"><use href="#i-lock"/></svg>Early access</span></div>
+            <p>Compiles your system into <code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> and a system prompt, so the agent uses your tokens and nothing else.</p>
+          </article>
+          <article class="card lp-feature">
+            <div class="lp-feature__head"><svg aria-hidden="true"><use href="#i-scan"/></svg><h3>Auditor</h3><span class="badge badge--neutral"><svg aria-hidden="true"><use href="#i-lock"/></svg>Early access</span></div>
+            <p>Paste generated UI and get a score for tokens, WCAG, semantics and hierarchy, then refactor it onto your tokens in one click.</p>
+          </article>
+          <article class="card lp-feature">
+            <div class="lp-feature__head"><svg aria-hidden="true"><use href="#i-grid"/></svg><h3>Exports and presets</h3><span class="badge badge--neutral"><svg aria-hidden="true"><use href="#i-lock"/></svg>Early access</span></div>
+            <p>CSS variables and W3C design tokens, 12 WCAG-checked starter presets, a Figma token sync and a CLI for your repo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DEMO ================= -->
+    <section class="section" id="demo" aria-labelledby="demo-title">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">40-second demo</span>
+          <h2 id="demo-title">From brand colour to clean code.</h2>
+          <p>Pick a colour, see light and dark follow, export the files, then let the Auditor fix a messy dashboard.</p>
+        </div>
+        <figure class="card lp-video">
           <video controls muted playsinline preload="none" poster="media/aegisui-demo-poster.jpg" aria-describedby="demo-desc">
             <source src="media/aegisui-demo.mp4" type="video/mp4">
           </video>
@@ -163,50 +187,13 @@
       </div>
     </section>
 
-    <!-- ================= AUDITOR ================= -->
-    <section class="pm-band" id="auditor" aria-labelledby="auditor-title">
-      <div class="container pm-auditor">
-        <div class="pm-reveal">
-          <p class="pm-eyebrow">The Auditor</p>
-          <h2 id="auditor-title">From AI slop to on-system. In one refactor.</h2>
-          <p class="pm-muted">It scores what your agent generated, then rewrites it onto your tokens.</p>
-          <p class="pm-fine">Scores from the Auditor’s own “Div-Soup Dashboard” sample. Your results depend on your code.</p>
-        </div>
-        <div class="pm-reveal">
-          <p class="pm-score" aria-label="Score went from 29 to 93 out of 100"><span class="pm-score__from">29</span><span class="pm-score__arrow" aria-hidden="true">→</span><span class="pm-score__to" data-count="93">93</span><span class="pm-score__of">/100</span></p>
-          <dl class="pm-rows">
-            <div><dt>Token use</dt><dd>14 → <b>82</b></dd></div>
-            <div><dt>WCAG</dt><dd>13 → <b>100</b></dd></div>
-            <div><dt>Semantic HTML</dt><dd>41 → <b>90</b></dd></div>
-            <div><dt>Hierarchy</dt><dd>55 → <b>100</b></dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= FEATURES ================= -->
-    <section class="pm-section" id="features" aria-labelledby="features-title">
-      <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow">What you get</p>
-          <h2 id="features-title">Put your design system where the agent can read it.</h2>
-        </div>
-        <div class="pm-bento">
-          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Studio</p><h3>One colour in. A full system out.</h3><p>Colour scales, type, spacing, radius, elevation and motion, in light and dark, each pairing checked against WCAG AA.</p></article>
-          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">AI rule files</p><h3>Rules your agents obey.</h3><p><code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> and a system prompt, written from your tokens.</p></article>
-          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">Exports</p><h3>Ship it anywhere.</h3><p>CSS variables, W3C tokens, Figma token sync, a CLI and 12 starter presets.</p></article>
-          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Private by design</p><h3>Runs in your browser.</h3><p>No uploads and no framework lock-in. Your brand stays on your machine.</p></article>
-        </div>
-      </div>
-    </section>
-
     <!-- ================= TRY IT (Studio teaser) ================= -->
     <section class="section" id="try" aria-labelledby="try-title">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Free · no sign-up · the real engine</span>
-          <h2 id="try-title">Type your brand colour. Read what your agent will follow.</h2>
-          <p>Not a colour swap. AegisUI builds the full scale, checks every pairing against WCAG in light and dark, and writes the rule file Claude Code reads before it touches your UI. It all runs in your browser.</p>
+          <span class="eyebrow">Try it now · no sign-up</span>
+          <h2 id="try-title">Drop in your brand colour.</h2>
+          <p>This runs the real AegisUI engine in your browser. Nothing is uploaded.</p>
         </div>
 
         <div class="lp-try">
@@ -268,38 +255,27 @@
     </section>
 
     <!-- ================= HOW ================= -->
-    <section class="pm-section" id="how" aria-labelledby="how-title">
+    <section class="section" id="how" aria-labelledby="how-title">
       <div class="container">
-        <div class="pm-head pm-reveal"><h2 id="how-title">Three steps. Zero rework.</h2></div>
-        <ol class="pm-steps">
-          <li class="pm-reveal"><span aria-hidden="true">1</span><h3>Make your system</h3><p>Pick a brand colour or a preset in the Studio.</p></li>
-          <li class="pm-reveal"><span aria-hidden="true">2</span><h3>Drop the files in your repo</h3><p>Add <code>variables.css</code>, <code>tokens.json</code> and the rule file for your agent.</p></li>
-          <li class="pm-reveal"><span aria-hidden="true">3</span><h3>Prompt, then audit</h3><p>Your agent builds on your tokens. The Auditor scores anything that slips.</p></li>
+        <div class="section__head">
+          <span class="eyebrow">How it works</span>
+          <h2 id="how-title">Three steps to on-brand output.</h2>
+        </div>
+        <ol class="lp-steps">
+          <li class="card"><span class="lp-steps__n" aria-hidden="true">1</span><h3>Make your system</h3><p>Pick a brand colour or a preset in the Studio. Tune type and spacing if you want.</p></li>
+          <li class="card"><span class="lp-steps__n" aria-hidden="true">2</span><h3>Drop the files in your repo</h3><p>Add <code>variables.css</code>, <code>tokens.json</code> and the rule file for your agent.</p></li>
+          <li class="card"><span class="lp-steps__n" aria-hidden="true">3</span><h3>Prompt as usual, then audit</h3><p>Your agent builds on your tokens. The Auditor scores anything that slips.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- ================= FAQ ================= -->
-    <section class="section pm-faqsec" id="faq" aria-labelledby="faq-title">
-      <div class="container lp-faq">
-        <div class="section__head">
-          <span class="eyebrow">FAQ</span>
-          <h2 id="faq-title">Questions designers ask first.</h2>
-        </div>
-        <details class="card lp-q"><summary>Do I need to sign up to try it?</summary><p>No. The Studio on this page and the full Studio work without an account. Once sign-in opens, the Auditor, the AI rule files and the exports come with an early-access account.</p></details>
-        <details class="card lp-q"><summary>Does my work leave my browser?</summary><p>The Studio and the token engine run entirely in your browser. Nothing you type in them is uploaded.</p></details>
-        <details class="card lp-q"><summary>Which AI tools does it work with?</summary><p>Claude Code reads <code>CLAUDE.md</code>, Cursor reads <code>.cursorrules</code>, and many other agents read <code>AGENTS.md</code>. There's also a plain system prompt for anything else.</p></details>
-        <details class="card lp-q"><summary>Do I need a framework?</summary><p>No. The output is plain CSS variables and W3C design tokens, so it works with React, Vue, Svelte, Tailwind or plain HTML.</p></details>
-        <details class="card lp-q"><summary>What happens after the 7-day trial?</summary><p>Pricing isn't set yet. Beta members will hear about it first, before anything is charged.</p></details>
-      </div>
-    </section>
     <!-- ================= EARLY ACCESS ================= -->
     <section class="section lp-access" id="access" aria-labelledby="access-title">
       <div class="container lp-access__grid">
         <div>
           <span class="eyebrow">Early access</span>
-          <h2 id="access-title" class="lp-access__title">Try it once. You won’t go back.</h2>
-          <p class="lp-access__lede">AegisUI is opening to a small group of designers and front-end teams first. One email gets you on the list, and the full toolkit when your invite opens.</p>
+          <h2 id="access-title" class="lp-access__title">Join the private beta.</h2>
+          <p class="lp-access__lede">We're opening AegisUI to a small group of designers and front-end teams first. You get the full toolkit and a direct line to shape what ships.</p>
           <ul class="lp-perks">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>A 7-day Pro trial when sign-in opens</li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>Auditor, AI rule files and every export</li>
@@ -333,6 +309,20 @@
       </div>
     </section>
 
+    <!-- ================= FAQ ================= -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container lp-faq">
+        <div class="section__head">
+          <span class="eyebrow">FAQ</span>
+          <h2 id="faq-title">Questions designers ask first.</h2>
+        </div>
+        <details class="card lp-q"><summary>Do I need to sign up to try it?</summary><p>No. The Studio on this page and the full Studio work without an account. Once sign-in opens, the Auditor, the AI rule files and the exports come with an early-access account.</p></details>
+        <details class="card lp-q"><summary>Does my work leave my browser?</summary><p>The Studio and the token engine run entirely in your browser. Nothing you type in them is uploaded.</p></details>
+        <details class="card lp-q"><summary>Which AI tools does it work with?</summary><p>Claude Code reads <code>CLAUDE.md</code>, Cursor reads <code>.cursorrules</code>, and many other agents read <code>AGENTS.md</code>. There's also a plain system prompt for anything else.</p></details>
+        <details class="card lp-q"><summary>Do I need a framework?</summary><p>No. The output is plain CSS variables and W3C design tokens, so it works with React, Vue, Svelte, Tailwind or plain HTML.</p></details>
+        <details class="card lp-q"><summary>What happens after the 7-day trial?</summary><p>Pricing isn't set yet. Beta members will hear about it first, before anything is charged.</p></details>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -389,6 +379,5 @@
   <script src="../shared/aegis-config.js"></script>
   <script src="../shared/aegis-auth.js"></script>
   <script src="landing.js"></script>
-  <script src="landing-premium.js"></script>
 </body>
 </html>
