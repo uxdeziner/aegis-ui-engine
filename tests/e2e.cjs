@@ -930,7 +930,14 @@ async function test(name, fn) {
       });
       const inView = (b, s, what) => assert.ok(b.l >= -1 && b.t >= -1 && b.r <= s.vw + 1 && b.b <= s.vh + 1, `${what} is outside the window: ${JSON.stringify(b)} in ${s.vw}x${s.vh}`);
       const overlap = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+      // The spotlight glides between targets (200ms), so read positions once it has stopped.
+      const settled = () => page.waitForFunction(() => {
+        const n = document.querySelector('.aegis-tour__spot');
+        const k = n.hidden ? 'hidden' : JSON.stringify(n.getBoundingClientRect());
+        const same = window.__tourLast === k; window.__tourLast = k; return same;
+      }, null, { polling: 100, timeout: 4000 });
       for (let i = 0; i < 6; i++) {
+        await settled();
         const s = await state();
         assert.strictEqual(s.count, `Step ${i + 1} of 6`);
         assert.strictEqual(s.focus, 'aegis-tour-title', 'focus should move to the step title');
