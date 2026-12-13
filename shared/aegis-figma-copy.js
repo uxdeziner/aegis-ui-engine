@@ -228,7 +228,7 @@
         var t = transformText(pre ? l.t : l.t.replace(/\s+/g, ' '), cs);
         stats.texts++;
         return '<text id="' + esc(name(t.length > 40 ? t.slice(0, 39) + '…' : t)) + '" x="' + n(l.r.left - ox) + '" y="' + n(l.r.top - oy + l.r.height * ar) + '"' +
-          font + fill + ' xml:space="preserve">' + esc(t) + '</text>';
+          font + fill + (/underline/.test(cs.textDecorationLine || cs.textDecoration) ? ' text-decoration="underline"' : '') + ' xml:space="preserve">' + esc(t) + '</text>';
       }).join('');
     }
 
@@ -236,7 +236,8 @@
       var v = el.value, ph = false;
       if (el.tagName === 'SELECT') v = el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : '';
       if (!v && el.placeholder) { v = el.placeholder; ph = true; }
-      if (!v || el.type === 'checkbox' || el.type === 'radio' || el.type === 'range' || el.type === 'color') return '';
+      if (el.type === 'checkbox' || el.type === 'radio') return toggle(el, cs, r, alpha);
+      if (!v || el.type === 'range' || el.type === 'color') return '';
       if (el.type === 'password') v = v.replace(/./g, '•');
       var fs = parseFloat(cs.fontSize), ar = ascentRatio(cs);
       var lh = fs * 1.2;
@@ -245,6 +246,19 @@
       stats.texts++;
       return '<text id="' + esc(name(ph ? 'Placeholder' : 'Value')) + '" x="' + n(x) + '" y="' + n(top + lh * ar) + '"' + fontAttrs(cs) +
         paint('fill', cs.color, (ph ? 0.6 : 1) * alpha) + ' xml:space="preserve">' + esc(v) + '</text>';
+    }
+
+    // Native check boxes and radios have no CSS box of their own, so draw the usual control.
+    function toggle(el, cs, r, alpha) {
+      var s = Math.min(r.width, r.height), x = r.left - ox + (r.width - s) / 2, y = r.top - oy + (r.height - s) / 2;
+      var accent = cs.accentColor && cs.accentColor !== 'auto' ? cs.accentColor : '#2563eb';
+      var on = el.checked, round = el.type === 'radio';
+      var shape = round ? '<circle cx="' + n(x + s / 2) + '" cy="' + n(y + s / 2) + '" r="' + n(s / 2 - 0.5) + '"' : '<rect x="' + n(x + 0.5) + '" y="' + n(y + 0.5) + '" width="' + n(s - 1) + '" height="' + n(s - 1) + '" rx="' + n(s * 0.2) + '"';
+      var out = shape + (on ? paint('fill', accent, alpha) : paint('fill', cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? 'transparent' : cs.backgroundColor, alpha)) + paint('stroke', on ? accent : cs.color, (on ? 1 : 0.55) * alpha) + ' stroke-width="1"/>';
+      if (on) out += round ? '<circle cx="' + n(x + s / 2) + '" cy="' + n(y + s / 2) + '" r="' + n(s / 5) + '" fill="#ffffff"/>' :
+        '<path d="M' + n(x + s * 0.25) + ' ' + n(y + s * 0.52) + 'L' + n(x + s * 0.43) + ' ' + n(y + s * 0.7) + 'L' + n(x + s * 0.76) + ' ' + n(y + s * 0.32) + '" stroke="#ffffff" stroke-width="' + n(s / 8) + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+      stats.rects++;
+      return '<g id="' + esc(name(round ? 'Radio' : 'Checkbox')) + '">' + out + '</g>';
     }
 
     /* Inline SVG (icons, sparklines, charts) → vectors with every style resolved. */
@@ -320,7 +334,14 @@
     }
     function inlineSvg(el, cs, r, alpha) {
       if (r.width < 0.5 || r.height < 0.5) return '';
-      var vb = el.viewBox && el.viewBox.baseVal && el.viewBox.baseVal.width ? el.viewBox.baseVal : { x: 0, y: 0, width: r.width, height: r.height };
+      var vb = el.viewBox && el.viewBox.baseVal && el.viewBox.baseVal.width ? el.viewBox.baseVal : null;
+      if (!vb) {
+        // <svg><use href="#icon"/></svg>: the symbol's own viewBox sets the scale.
+        var u = el.querySelector(':scope > use'), h = u && (u.getAttribute('href') || u.getAttribute('xlink:href') || '');
+        var sy0 = h && h.charAt(0) === '#' && document.getElementById(h.slice(1));
+        if (sy0 && sy0.viewBox && sy0.viewBox.baseVal && sy0.viewBox.baseVal.width) vb = sy0.viewBox.baseVal;
+      }
+      if (!vb) vb = { x: 0, y: 0, width: r.width, height: r.height };
       var par = el.getAttribute('preserveAspectRatio') || 'xMidYMid meet';
       var sx = r.width / vb.width, sy = r.height / vb.height, tx = 0, ty = 0;
       if (!/none/.test(par)) { var s = Math.min(sx, sy); tx = (r.width - vb.width * s) / 2; ty = (r.height - vb.height * s) / 2; sx = sy = s; }
@@ -342,12 +363,28 @@
       if (cs.position !== 'fixed' && (r.width < 0.5 || r.height < 0.5) && cs.overflow !== 'visible') return '';
       // Screen-reader-only text stays out of the design.
       if (r.width <= 1 && r.height <= 1 && (cs.overflow === 'hidden' || cs.clip !== 'auto')) return '';
+      if (/(^|\s)(ae-sr-only|sr-only|visually-hidden)(\s|$)/.test(el.className && el.className.baseVal == null ? el.className : '')) return '';
+      if (cs.clip === 'rect(0px, 0px, 0px, 0px)' || /inset\(50%/.test(cs.clipPath)) return '';
       var own = box(el, cs, r, a);
-      var parts = [];
+      var parts = [], above = [];
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { var f = fieldText(el, cs, r, a); if (f) parts.push(f); }
       for (var c = el.firstChild; c; c = c.nextSibling) {
         if (c.nodeType === 3) { var t = textRun(c, cs, a); if (t) parts.push(t); }
-        else if (c.nodeType === 1) { var g = walk(c, a); if (g) parts.push(g); }
+        else if (c.nodeType === 1) {
+          var g = walk(c, a);
+          if (!g) continue;
+          // Positioned children paint above their in-flow siblings (an icon inside a search field).
+          var pos = getComputedStyle(c).position;
+          (pos !== 'static' ? above : parts).push(g);
+        }
+      }
+      parts = parts.concat(above);
+      // Content that the element clips (a wide table in a card) is clipped in the copy too.
+      if (el !== rootEl && parts.length && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') && !el.classList.contains('ae-capture')) {
+        var clipId = 'clip-' + (++gid);
+        var rr = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+        defs.push('<clipPath id="' + clipId + '"><rect x="' + n(r.left - ox) + '" y="' + n(r.top - oy) + '" width="' + n(r.width) + '" height="' + n(r.height) + '"' + (rr ? ' rx="' + n(rr) + '"' : '') + '/></clipPath>');
+        parts = ['<g clip-path="url(#' + clipId + ')">' + parts.join('') + '</g>'];
       }
       if (!own && parts.length === 0) return '';
       if (!own && parts.length === 1) return parts[0];
