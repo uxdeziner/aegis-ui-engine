@@ -1140,8 +1140,6 @@ async function test(name, fn) {
       fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}-svg.png`), Buffer.from(r.svgPng, 'base64'));
       fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}-diff.png`), Buffer.from(r.diffPng, 'base64'));
       fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}.svg`), svg);
-      // TEMP: the artifact host is unreachable from the review machine, so print the pictures.
-      for (const [k, b] of [['preview', refPng.toString('base64')], ['svg', r.svgPng], ['diff', r.diffPng]]) console.log(`@@IMG ${label}-${k} ${b}`);
     }
     console.log(`    ${label}: ${r.w}x${r.h}, mean pixel difference ${r.mean.toFixed(2)}, pixels off ${(r.offShare * 100).toFixed(2)}%`);
     await page.close();
@@ -1183,6 +1181,7 @@ async function test(name, fn) {
     assert.ok(c.paths > 30, 'vectors ' + c.paths);
     for (const t of ['Revenue overview', '$184.3k', 'MRR trend', 'Revenue by plan', 'New invoice', 'Customers']) assert.ok(c.textContent.includes(t), 'missing text ' + t);
     for (const n of [/^Sidebar/, /^Button \/ New invoice/, /^Card/, /^Chart/, /^Icon/]) assert.ok(c.names.some((x) => n.test(x)), 'missing layer ' + n + ' in ' + c.names.slice(0, 30).join(', '));
+    console.log('    layers: ' + c.names.slice(0, 40).join(' · '));
     assert.ok(/ \/ Dashboard · Light · desktop$/.test(c.names[0]), 'top layer is named after the screen: ' + c.names[0]);
     await page.waitForSelector('.toast >> text=Dashboard copied as layers', { timeout: 5000 });
     const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => null));
@@ -1192,8 +1191,8 @@ async function test(name, fn) {
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('[data-pseudo]').length), 0);
     const ref = await previewShot(page, 1440);
     const v = await visualDiff(ctx, ref, svg, 'dashboard-light');
-    assert.ok(v.mean < 8, 'drawn SVG should look like the preview, mean difference ' + v.mean.toFixed(2));
-    assert.ok(v.offShare < 0.06, 'too many pixels differ: ' + (v.offShare * 100).toFixed(2) + '%');
+    assert.ok(v.mean < 4, 'drawn SVG should look like the preview, mean difference ' + v.mean.toFixed(2));
+    assert.ok(v.offShare < 0.02, 'too many pixels differ: ' + (v.offShare * 100).toFixed(2) + '%');
     noProblems(page);
     await ctx.close();
   });
@@ -1217,7 +1216,7 @@ async function test(name, fn) {
     assert.ok(c.texts > 20 && c.rects > 20, JSON.stringify({ t: c.texts, r: c.rects }));
     const ref = await previewShot(page, 390);
     const v = await visualDiff(ctx, ref, svg, 'customers-dark-mobile');
-    assert.ok(v.mean < 10, 'mean difference ' + v.mean.toFixed(2));
+    assert.ok(v.mean < 5 && v.offShare < 0.02, 'mean difference ' + v.mean.toFixed(2));
     // Colours still copy on their own.
     await page.goto(base + 'index.html', { waitUntil: 'load' });
     await recordClipboard(page);
