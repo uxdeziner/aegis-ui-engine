@@ -58,15 +58,24 @@
     var q = '"' + fam.replace(/"/g, '') + '"';
     return ['monospace', 'serif', 'sans-serif'].some(function (g) { return measure('40px ' + q + ', ' + g) !== measure('40px ' + g); });
   }
+  var CANDIDATES = ['Segoe UI', 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', 'Roboto', 'Ubuntu', 'Cantarell', 'Noto Sans', 'DejaVu Sans', 'Liberation Sans', 'Arial', 'Inter', 'Helvetica'];
+  // Which installed family does the browser really draw this generic stack with? Match by width.
+  function realFamily(generic) {
+    var w = measure('40px ' + generic);
+    for (var i = 0; i < CANDIDATES.length; i++) {
+      var f = CANDIDATES[i];
+      if (Math.abs(measure('40px "' + f + '", monospace') - w) < 0.01 && Math.abs(measure('40px "' + f + '", serif') - w) < 0.01) return f;
+    }
+    return /Mac/.test(navigator.platform || '') ? 'SF Pro Text' : 'Inter';
+  }
   function family(stack) {
     if (fcache[stack]) return fcache[stack];
     var fams = stack.split(',').map(function (f) { return f.trim().replace(/^["']|["']$/g, ''); });
     var pick = null;
     for (var i = 0; i < fams.length && !pick; i++) {
       var f = fams[i];
-      if (/^(system-ui|-apple-system|blinkmacsystemfont)$/i.test(f)) {
-        pick = ['Segoe UI', 'SF Pro Text', 'Roboto', 'Ubuntu', 'Cantarell', 'Helvetica Neue', 'Arial'].filter(installed)[0] || null;
-      } else if (!GENERIC.test(f) && installed(f)) pick = f;
+      if (GENERIC.test(f)) pick = realFamily(/mono/i.test(f) ? 'monospace' : /serif/i.test(f) && !/sans/i.test(f) ? 'serif' : f.toLowerCase() === '-apple-system' || f.toLowerCase() === 'blinkmacsystemfont' ? 'system-ui' : f);
+      else if (installed(f)) pick = f;
     }
     if (!pick) pick = /mono/i.test(stack) ? 'Roboto Mono' : 'Inter';
     fcache[stack] = pick;
