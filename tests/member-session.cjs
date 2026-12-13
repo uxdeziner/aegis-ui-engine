@@ -35,6 +35,7 @@ async function seed(target, s = session(), opts = {}) {
       if (!tour) {
         const id = JSON.parse(localStorage.getItem('aegis-auth')).user.id;
         if (!localStorage.getItem('aegis-tour:v1:' + id)) localStorage.setItem('aegis-tour:v1:' + id, '{"how":"test"}');
+        if (!localStorage.getItem('aegis-tour:tips:v1:' + id)) localStorage.setItem('aegis-tour:tips:v1:' + id, '{"all":true}');
       }
     } catch (e) {}
   }, { value: JSON.stringify(s), tour: !!opts.tour });

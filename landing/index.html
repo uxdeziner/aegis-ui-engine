@@ -25,7 +25,7 @@
   <!-- Base tokens and primitives are shared with the case study (showcase), so both pages stay on one system. -->
   <link rel="stylesheet" href="../showcase/showcase.css">
   <link rel="stylesheet" href="landing.css">
-  <link rel="stylesheet" href="landing-premium.css?v=3">
+  <link rel="stylesheet" href="landing-premium.css?v=4">
   <script>
     /* The landing page is dark by design; it ignores the theme saved by the app pages. */
   </script>
@@ -277,6 +277,21 @@
     </section>
 
     <!-- ================= HOW ================= -->
+    <section class="pm-section" id="showcase" aria-labelledby="showcase-title">
+      <div class="container">
+        <div class="pm-head pm-reveal">
+          <p class="pm-eyebrow">Showcase</p>
+          <h2 id="showcase-title">Same prompt. Same data. Two very different products.</h2>
+        </div>
+        <div class="pm-bento">
+          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Without a system</p><h3>Every screen invents its own colours.</h3><p>An agent left alone picks random purples, vague labels like “Click here” and text that fails contrast. Each prompt drifts further.</p></article>
+          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">With AegisUI</p><h3>One look, every screen.</h3><p>The agent reads your rule file and builds with your tokens, so the billing page matches the dashboard.</p></article>
+          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">Checked</p><h3>Accessible by default.</h3><p>Text and buttons are checked against WCAG AA in light and dark before anything ships.</p></article>
+          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">For teams</p><h3>Less review, less rework.</h3><p>Reviewers stop fixing colours and spacing by hand and spend their time on the product.</p></article>
+        </div>
+      </div>
+    </section>
+
     <section class="pm-section" id="how" aria-labelledby="how-title">
       <div class="container">
         <div class="pm-head pm-reveal"><h2 id="how-title">Three steps. Zero rework.</h2></div>
@@ -398,6 +413,6 @@
   <script src="../shared/aegis-config.js"></script>
   <script src="../shared/aegis-auth.js"></script>
   <script src="landing.js"></script>
-  <script src="landing-premium.js?v=3"></script>
+  <script src="landing-premium.js?v=4"></script>
 </body>
 </html>

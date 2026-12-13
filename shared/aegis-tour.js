@@ -228,7 +228,9 @@
     if (q === '0') return;
     if (q === '1' || !isDone()) {
       // Let the Studio finish its first render so every target is in place.
-      requestAnimationFrame(function () { requestAnimationFrame(start); });
+      // A new member answers "Get started" (shared/aegis-start.js) first.
+      var run = function () { requestAnimationFrame(function () { requestAnimationFrame(start); }); };
+      if (window.AegisStart && window.AegisStart.pending) window.AegisStart.onDone(run); else run();
     }
   }
 

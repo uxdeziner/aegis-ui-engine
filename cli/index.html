@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="../presets/aegis-presets.css">
   <link rel="stylesheet" href="../presets/aegis-components.css">
   <link rel="stylesheet" href="cli-page.css">
-  <link rel="stylesheet" href="../shared/aegis-nav.css">
+  <link rel="stylesheet" href="../shared/aegis-nav.css?v=2">
 </head>
 <body class="ae-root cl">
   <a class="cl-skip" href="#cl-main">Skip to command builder</a>
@@ -30,14 +30,16 @@
   <nav class="aegis-nav" aria-label="AegisUI modules">
     <span class="aegis-nav__brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 3.5 5.2v6.3c0 5.3 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.2 8.5-10.5V5.2z"/></svg><span>AegisUI</span></span>
     <ul class="aegis-nav__list">
+      <li class="aegis-nav__grp" aria-hidden="true">Create</li>
       <li><a href="../index.html">Studio</a></li>
-      <li><a href="../auditor/auditor.html">Auditor</a></li>
       <li><a href="../presets/index.html">Preset Vault</a></li>
-      <li><a href="../figma-plugin/index.html">Figma Bridge</a></li>
-      <li><a href="../showcase/showcase.html">Showcase</a></li>
-      <li><a href="../simulator/simulator.html">Simulator</a></li>
       <li><a href="../playground/playground.html">Playground</a></li>
-      <li><a href="index.html" aria-current="page">CLI</a></li>
+      <li class="aegis-nav__grp" aria-hidden="true">Check</li>
+      <li><a href="../auditor/auditor.html">Auditor</a></li>
+      <li><a href="../simulator/simulator.html">Simulator</a></li>
+      <li class="aegis-nav__grp" aria-hidden="true">Export</li>
+      <li><a href="../figma-plugin/index.html">Figma Bridge</a></li>
+      <li><a href="../cli/index.html" aria-current="page">CLI</a></li>
       <!-- aegis-nav:future-modules — Launch Kit adds its <li> here if it ever ships a page. See docs/INTEGRATION.md#navigation. -->
     </ul>
   </nav>
@@ -167,5 +169,6 @@
   <script src="../shared/aegis-contract.js"></script>
   <script src="manifest.js"></script>
   <script src="cli-page.js"></script>
+  <script src="../shared/aegis-tips.js?v=1"></script>
 </body>
 </html>
