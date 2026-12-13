@@ -1021,6 +1021,49 @@ async function test(name, fn) {
     await ctx.close();
   });
 
+  await test('studio: Download menu, Save as preset, collapsible side menu and Feedback', async () => {
+    const ctx = await context('desktop');
+    let fb = null;
+    await ctx.route('**/rest/v1/feedback', (route) => { fb = JSON.parse(route.request().postData()); route.fulfill({ status: 201, body: '' }); });
+    const page = await open(ctx, 'index.html');
+    await page.click('#btn-quick-zip');
+    assert.strictEqual(await page.getAttribute('#btn-quick-zip', 'aria-expanded'), 'true');
+    const kinds = await page.$$eval('#dl-menu [data-dl]', (b) => b.map((x) => x.dataset.dl));
+    assert.deepStrictEqual(kinds, ['zip', 'css', 'tailwind', 'json', 'ai', 'figma', 'copy-figma']);
+    const [tw] = await Promise.all([page.waitForEvent('download'), page.click('#dl-menu [data-dl="tailwind"]')]);
+    assert.strictEqual(tw.suggestedFilename(), 'tailwind.config.js');
+    assert.match(require('fs').readFileSync(await tw.path(), 'utf8'), /module\.exports[\s\S]*var\(--/);
+    assert.ok(await page.isHidden('#dl-menu'), 'menu closes after a pick');
+    await page.click('#btn-quick-zip');
+    const [fg] = await Promise.all([page.waitForEvent('download'), page.click('#dl-menu [data-dl="figma"]')]);
+    assert.match(fg.suggestedFilename(), /-figma-variables\.zip$/);
+    await page.click('#btn-save-preset');
+    await page.fill('#mp-name', 'My Brand');
+    await page.click('#mp-save');
+    await page.waitForFunction(() => /My Brand/.test(document.querySelector('#mp-list').textContent));
+    await page.click('#mp-close');
+    assert.match(await page.inputValue('#ds-preset'), /^mine:/);
+    assert.ok((await page.$$eval('#ds-preset optgroup', (g) => g.map((x) => x.label))).some((l) => /My presets \(1\)/.test(l)));
+    const w0 = await page.evaluate(() => document.querySelector('nav.aegis-nav').getBoundingClientRect().width);
+    await page.click('.aegis-nav__mini:not(.aegis-nav__fb)');
+    const w1 = await page.evaluate(() => document.querySelector('nav.aegis-nav').getBoundingClientRect().width);
+    assert.ok(w1 < w0 / 2, 'collapsed menu is narrow');
+    assert.deepStrictEqual(await page.$$eval('nav.aegis-nav .aegis-nav__list a', (a) => a.map((x) => x.textContent.trim())), ['Studio', 'Preset Vault', 'Playground', 'Auditor', 'Simulator', 'Figma Bridge', 'CLI']);
+    await page.reload();
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('aegis-nav-is-mini')), 'collapsed choice remembered');
+    await page.click('#aegis-fb-open');
+    await page.click('.aegis-fb__rate label:nth-of-type(4)');
+    await page.click('.aegis-fb__kinds label:nth-of-type(1)');
+    await page.fill('#aegis-fb-msg', 'More presets');
+    await page.click('#aegis-fb-send');
+    await page.waitForFunction(() => /Thank you/.test(document.querySelector('#aegis-fb-status').textContent));
+    assert.deepStrictEqual(fb, { rating: 4, kind: 'feature', message: 'More presets', page: fb.page });
+    const vault = await open(ctx, 'presets/index.html');
+    await vault.waitForSelector('#my-presets a');
+    assert.match(await vault.textContent('#my-presets'), /My Brand/);
+    await ctx.close();
+  });
+
   await test('tour: skipping counts as done, the record is per member, and ?tour=1 / ?tour=0 force or hide it', async () => {
     const ctx = await context('desktop', { tour: true });
     const page = await open(ctx, 'index.html');

@@ -50,7 +50,7 @@
       btn.type = 'button'; btn.className = 'aegis-nav__tip'; btn.textContent = 'Tip';
       btn.setAttribute('aria-label', 'Show the tip for this page');
       btn.addEventListener('click', function () { show(true); });
-      nav.appendChild(btn);
+      nav.insertBefore(btn, nav.querySelector('.aegis-nav__fb, .aegis-nav__mini'));
     }
     if (!seen()) show(false);
   }

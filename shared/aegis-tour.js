@@ -57,8 +57,8 @@
     },
     {
       target: '#btn-quick-zip',
-      title: 'Download everything',
-      body: 'Get CSS variables, tokens.json and your rule files in one bundle. The Code & Token Export tab shows each file.'
+      title: 'Download what you need',
+      body: 'Download opens one short menu: everything as a .zip, or just CSS, Tailwind, tokens, AI rules or Figma variables.'
     },
     {
       target: '.aegis-nav a[href$="auditor/auditor.html"]',
