@@ -1040,6 +1040,8 @@ async function test(name, fn) {
     await page.waitForTimeout(400);
     assert.strictEqual(await page.$('.aegis-tour'), null, '?tour=0 should hide it');
     await page.goto(base + 'index.html', { waitUntil: 'load' });
+    await page.waitForSelector('.aegis-start__card', { timeout: 5000 });
+    await page.keyboard.press('Escape');
     await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
     noProblems(page);
     await ctx.close();
