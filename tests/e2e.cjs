@@ -1029,7 +1029,7 @@ async function test(name, fn) {
     await page.click('#btn-quick-zip');
     assert.strictEqual(await page.getAttribute('#btn-quick-zip', 'aria-expanded'), 'true');
     const kinds = await page.$$eval('#dl-menu [data-dl]', (b) => b.map((x) => x.dataset.dl));
-    assert.deepStrictEqual(kinds, ['zip', 'css', 'tailwind', 'json', 'ai', 'figma', 'copy-figma']);
+    assert.deepStrictEqual(kinds, ['zip', 'css', 'tailwind', 'json', 'ai', 'figma', 'copy-screen', 'copy-colours']);
     const [tw] = await Promise.all([page.waitForEvent('download'), page.click('#dl-menu [data-dl="tailwind"]')]);
     assert.strictEqual(tw.suggestedFilename(), 'tailwind.config.js');
     assert.match(require('fs').readFileSync(await tw.path(), 'utf8'), /module\.exports[\s\S]*var\(--/);
@@ -1086,6 +1086,181 @@ async function test(name, fn) {
     await page.waitForSelector('.aegis-start__card', { timeout: 5000 });
     await page.keyboard.press('Escape');
     await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
+    noProblems(page);
+    await ctx.close();
+  });
+
+  // Copy for Figma: what lands on the clipboard must be a real layered SVG of the screen,
+  // not a link and not just colours, and it must look like the preview when drawn.
+  const recordClipboard = (page) => page.evaluate(() => {
+    window.__copied = [];
+    const cb = navigator.clipboard;
+    const orig = cb.writeText.bind(cb);
+    cb.writeText = (t) => { window.__copied.push(String(t)); return orig(t).catch(() => undefined); };
+  });
+  const lastCopy = async (page) => { await page.waitForFunction(() => window.__copied && window.__copied.length > 0, null, { timeout: 5000 }); return page.evaluate(() => window.__copied[window.__copied.length - 1]); };
+  const checkSvg = (page, svg) => page.evaluate((svg) => {
+    const d = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    const err = d.querySelector('parsererror');
+    const q = (s) => d.querySelectorAll(s).length;
+    return {
+      parseError: err ? err.textContent.slice(0, 200) : null,
+      root: d.documentElement.nodeName, width: +d.documentElement.getAttribute('width'), height: +d.documentElement.getAttribute('height'),
+      rects: q('rect'), texts: q('text'), paths: q('path,polyline,polygon,line,circle'), groups: q('g[id]'),
+      banned: q('foreignObject,image,use,script'),
+      textContent: Array.from(d.querySelectorAll('text')).map((t) => t.textContent).join(' | '),
+      names: Array.from(d.querySelectorAll('g[id]')).map((g) => g.id)
+    };
+  }, svg);
+  // Draws the SVG as an image and compares it with a screenshot of the live preview at the same size.
+  async function visualDiff(ctx, refPng, svg, label) {
+    const page = await ctx.newPage();
+    await page.setContent('<html><body style="margin:0"></body></html>');
+    const r = await page.evaluate(async ({ ref, svg }) => {
+      const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('image did not load')); i.src = src; });
+      const a = await load('data:image/png;base64,' + ref);
+      const b = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+      const w = a.naturalWidth, h = Math.min(a.naturalHeight, b.naturalHeight || a.naturalHeight);
+      const draw = (img) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0); return c; };
+      const ca = draw(a), cb = draw(b);
+      const da = ca.getContext('2d').getImageData(0, 0, w, h).data, db = cb.getContext('2d').getImageData(0, 0, w, h).data;
+      const diff = document.createElement('canvas'); diff.width = w; diff.height = h; const dx = diff.getContext('2d'); const dd = dx.createImageData(w, h);
+      let sum = 0, off = 0;
+      for (let i = 0; i < da.length; i += 4) {
+        const e = (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2])) / 3;
+        sum += e; if (e > 48) off++;
+        dd.data[i] = e > 48 ? 255 : da[i] * 0.3; dd.data[i + 1] = da[i + 1] * 0.3; dd.data[i + 2] = da[i + 2] * 0.3; dd.data[i + 3] = 255;
+      }
+      dx.putImageData(dd, 0, 0);
+      return { w, h, mean: sum / (da.length / 4), offShare: off / (da.length / 4), svgPng: cb.toDataURL('image/png').split(',')[1], diffPng: diff.toDataURL('image/png').split(',')[1] };
+    }, { ref: refPng.toString('base64'), svg });
+    if (SHOTS) {
+      fs.mkdirSync(SHOTS, { recursive: true });
+      fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}-preview.png`), refPng);
+      fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}-svg.png`), Buffer.from(r.svgPng, 'base64'));
+      fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}-diff.png`), Buffer.from(r.diffPng, 'base64'));
+      fs.writeFileSync(path.join(SHOTS, `figma-copy-${label}.svg`), svg);
+    }
+    console.log(`    ${label}: ${r.w}x${r.h}, mean pixel difference ${r.mean.toFixed(2)}, pixels off ${(r.offShare * 100).toFixed(2)}%`);
+    await page.close();
+    return r;
+  }
+  // The live preview laid out exactly as the copy reads it (full height, given width), screenshotted.
+  const previewShot = async (page, width) => {
+    await page.evaluate((width) => {
+      const r = document.getElementById('preview-root');
+      document.body.appendChild(r);
+      const s = document.createElement('style'); s.id = 'shot-only';
+      s.textContent = 'body>*:not(#preview-root){display:none!important}body{margin:0;background:#fff}';
+      document.head.appendChild(s);
+      r.classList.add('ae-capture'); r.style.width = width + 'px';
+    }, width);
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+    return page.locator('#preview-root').screenshot({ animations: 'disabled' });
+  };
+
+  await test('studio: Copy this screen for Figma pastes the whole preview as named layers that match it', async () => {
+    const ctx = await context('desktop');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.replace(/\/aegis-ui-engine\/$/, '') });
+    const page = await open(ctx, 'index.html');
+    await recordClipboard(page);
+    await page.click('#btn-quick-zip');
+    await page.click('#dl-menu [data-dl="copy-screen"]');
+    const svg = await lastCopy(page);
+    assert.ok(/^<svg[\s>]/.test(svg), 'starts with <svg, got: ' + svg.slice(0, 80));
+    assert.ok(!/^https?:/.test(svg.trim()), 'not a link');
+    const c = await checkSvg(page, svg);
+    assert.strictEqual(c.parseError, null);
+    assert.strictEqual(c.root, 'svg');
+    assert.strictEqual(c.banned, 0, 'no foreignObject, image, use or script');
+    assert.strictEqual(c.width, 1440);
+    assert.ok(c.height >= 800, 'full height, got ' + c.height);
+    assert.ok(c.rects > 40, 'rects ' + c.rects);
+    assert.ok(c.texts > 60, 'texts ' + c.texts);
+    assert.ok(c.paths > 30, 'vectors ' + c.paths);
+    for (const t of ['Revenue overview', '$184.3k', 'MRR trend', 'Revenue by plan', 'New invoice', 'Customers']) assert.ok(c.textContent.includes(t), 'missing text ' + t);
+    for (const n of [/^Sidebar/, /^Button \/ New invoice/, /^Card/, /^Chart/, /^Icon/]) assert.ok(c.names.some((x) => n.test(x)), 'missing layer ' + n + ' in ' + c.names.slice(0, 30).join(', '));
+    console.log('    layers: ' + c.names.slice(0, 40).join(' · '));
+    assert.ok(/ \/ Dashboard · Light · desktop$/.test(c.names[0]), 'top layer is named after the screen: ' + c.names[0]);
+    await page.waitForSelector('.toast >> text=Dashboard copied as layers', { timeout: 5000 });
+    const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => null));
+    if (clip !== null) assert.strictEqual(clip, svg, 'the real clipboard holds the same SVG');
+    // The preview itself is untouched after the copy.
+    assert.strictEqual(await page.evaluate(() => document.getElementById('preview-root').classList.contains('ae-capture')), false);
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('[data-pseudo]').length), 0);
+    const ref = await previewShot(page, 1440);
+    const v = await visualDiff(ctx, ref, svg, 'dashboard-light');
+    assert.ok(v.mean < 4, 'drawn SVG should look like the preview, mean difference ' + v.mean.toFixed(2));
+    assert.ok(v.offShare < 0.02, 'too many pixels differ: ' + (v.offShare * 100).toFixed(2) + '%');
+    noProblems(page);
+    await ctx.close();
+  });
+
+  await test('studio: Copy this screen works for dark mode, other screens and the mobile width', async () => {
+    const ctx = await context('desktop');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.replace(/\/aegis-ui-engine\/$/, '') });
+    const page = await open(ctx, 'index.html');
+    await recordClipboard(page);
+    await page.click('#mode-toggle');
+    await page.click('#screen-switch [data-screen="table"]');
+    await page.click('#viewport-switch [data-vp="mobile"]');
+    await page.click('#btn-quick-zip');
+    await page.click('#dl-menu [data-dl="copy-screen"]');
+    const svg = await lastCopy(page);
+    const c = await checkSvg(page, svg);
+    assert.strictEqual(c.parseError, null);
+    assert.strictEqual(c.banned, 0);
+    assert.strictEqual(c.width, 390);
+    assert.ok(/Customers · Dark · mobile$/.test(c.names[0]), c.names[0]);
+    assert.ok(c.texts > 20 && c.rects > 20, JSON.stringify({ t: c.texts, r: c.rects }));
+    const ref = await previewShot(page, 390);
+    const v = await visualDiff(ctx, ref, svg, 'customers-dark-mobile');
+    assert.ok(v.mean < 5 && v.offShare < 0.02, 'mean difference ' + v.mean.toFixed(2));
+    // Colours still copy on their own.
+    await page.goto(base + 'index.html', { waitUntil: 'load' });
+    await recordClipboard(page);
+    await page.click('#btn-quick-zip');
+    await page.click('#dl-menu [data-dl="copy-colours"]');
+    const col = await lastCopy(page);
+    const cc = await checkSvg(page, col);
+    assert.strictEqual(cc.parseError, null);
+    assert.ok(cc.rects >= 40, 'colour swatches ' + cc.rects);
+    noProblems(page);
+    await ctx.close();
+  });
+
+  await test('figma bridge: Copy this screen draws the chosen screen in the active tokens', async () => {
+    const ctx = await context('desktop');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.replace(/\/aegis-ui-engine\/$/, '') });
+    const studio = await open(ctx, 'index.html');
+    await studio.waitForTimeout(300);
+    const page = await open(ctx, 'figma-plugin/index.html');
+    await recordClipboard(page);
+    assert.ok(await page.isHidden('#copy-preview-root') || (await page.evaluate(() => document.getElementById('copy-stage').getBoundingClientRect().right)) <= 0, 'the stage stays off-screen');
+    await page.click('#copy-figma');
+    const svg = await lastCopy(page);
+    const c = await checkSvg(page, svg);
+    assert.strictEqual(c.parseError, null);
+    assert.strictEqual(c.banned, 0);
+    assert.strictEqual(c.width, 1440);
+    for (const t of ['Revenue overview', 'MRR trend', 'Revenue by plan']) assert.ok(c.textContent.includes(t), 'missing ' + t);
+    assert.match(await page.textContent('#copy-figma-status'), /Dashboard copied as layers/);
+    await page.selectOption('#copy-screen-pick', 'auth');
+    await page.selectOption('#copy-mode-pick', 'dark');
+    await page.click('#copy-figma');
+    await page.waitForFunction(() => window.__copied.length > 1);
+    const auth = await page.evaluate(() => window.__copied[1]);
+    const a = await checkSvg(page, auth);
+    assert.strictEqual(a.parseError, null);
+    assert.ok(/Sign in · Dark$/.test(a.names[0]), a.names[0]);
+    await page.click('#copy-figma-colours');
+    await page.waitForSelector('#copy-figma-status >> text=Colours copied', { timeout: 5000 });
+    if (SHOTS) {
+      const shot = await page.evaluate(() => window.__copied[0]);
+      fs.writeFileSync(path.join(SHOTS, 'figma-copy-bridge-dashboard.svg'), shot);
+      await page.screenshot({ path: path.join(SHOTS, 'figma-bridge-copy-card.png') });
+    }
     noProblems(page);
     await ctx.close();
   });

@@ -584,13 +584,33 @@ Don't edit these files by hand. Import \`aegis.config.json\` into AegisUI, chang
     if (kind === 'tailwind') return download('tailwind.config.js', tailwindConfig(), 'text/javascript;charset=utf-8');
     if (kind === 'ai') return download(base + '-ai-rules.zip', Z.createZip(aiFiles()));
     if (kind === 'figma') return download(base + '-figma-variables.zip', Z.createZip(figmaFiles().map((f) => ({ name: base + '-figma-variables/' + f.name, content: f.content }))));
-    if (kind === 'copy-figma') {
+    if (kind === 'copy-screen') return copyScreenForFigma();
+    if (kind === 'copy-colours') {
       const rec = K && K.readBaseline ? K.readBaseline() : null;
-      if (!rec || rec.status !== 'ok' || !window.AegisCopyFigma) { toast('Copy for Figma is not ready yet. Try again in a second.'); return; }
-      const text = window.AegisCopyFigma.svg(rec.record);
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Copied. In Figma, press Cmd+V or Ctrl+V to paste as layers.'), () => toast('Your browser blocked the copy. Allow clipboard access and try again.'));
-      else toast('This browser cannot copy from here.');
+      const svg = rec && rec.status === 'ok' && window.AegisFigmaCopy ? window.AegisFigmaCopy.colours(rec.record) : null;
+      if (!svg) { toast('There are no colours to copy yet. Change any setting and try again.'); return; }
+      return window.AegisFigmaCopy.copy(svg).then((r) => toast(r.ok ? 'Colours copied. In Figma, press Cmd+V or Ctrl+V.' : 'Your browser blocked the copy. Allow clipboard access and try again.'));
     }
+  }
+  const SCREEN_NAMES = { dashboard: 'Dashboard', table: 'Customers', kanban: 'Roadmap', auth: 'Sign in', settings: 'Settings' };
+  const VP_WIDTH = { desktop: 1440, tablet: 834, mobile: 390 };
+  function copyScreenForFigma() {
+    const F = window.AegisFigmaCopy;
+    if (!F) { toast('Copy for Figma is still loading. Try again in a second.'); return; }
+    const pressed = document.querySelector('#screen-switch [aria-pressed="true"]');
+    const screen = SCREEN_NAMES[pressed ? pressed.dataset.screen : 'dashboard'] || 'Screen';
+    const vp = $('#frame-device').dataset.vp || 'desktop';
+    const mode = prefs.previewMode === 'dark' ? 'Dark' : 'Light';
+    let svg;
+    try {
+      svg = F.capturePreview($('#preview-root'), { width: VP_WIDTH[vp] || 1440, name: (state.name || 'AegisUI') + ' / ' + screen + ' · ' + mode + ' · ' + vp });
+    } catch (e) {
+      toast('Copy for Figma could not read this screen. Please send feedback so I can fix it.');
+      return;
+    }
+    return F.copy(svg).then((r) => toast(r.ok
+      ? screen + ' copied as layers. In Figma, press Cmd+V or Ctrl+V.'
+      : 'Your browser blocked the copy. Allow clipboard access and try again.'));
   }
 
   /* ───────────── Menus (More, Download) ───────────── */
