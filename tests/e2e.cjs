@@ -1040,7 +1040,7 @@ async function test(name, fn) {
     await page.click('#btn-save-preset');
     await page.fill('#mp-name', 'My Brand');
     await page.click('#mp-save');
-    await page.waitForFunction(() => /My Brand/.test(document.querySelector('#mp-list').textContent));
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('#mp-list input')).some((i) => i.value === 'My Brand'));
     await page.click('#mp-close');
     assert.match(await page.inputValue('#ds-preset'), /^mine:/);
     assert.ok((await page.$$eval('#ds-preset optgroup', (g) => g.map((x) => x.label))).some((l) => /My presets \(1\)/.test(l)));
