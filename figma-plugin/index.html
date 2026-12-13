@@ -18,7 +18,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3.5 5.2v6.3c0 5.3 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.2 8.5-10.5V5.2z' fill='%23d9a441'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="bridge.css">
+  <link rel="stylesheet" href="bridge.css?v=2">
+  <link rel="stylesheet" href="../css/preview.css">
+  <style id="ae-live-tokens"></style>
   <link rel="stylesheet" href="../shared/aegis-nav.css?v=4">
 </head>
 <body>
@@ -54,11 +56,30 @@
 
     <section aria-labelledby="copy-title" class="card">
       <h2 id="copy-title">Copy for Figma</h2>
-      <p>One click copies your active colour system as an SVG. Paste it into any Figma file with Cmd+V (Ctrl+V on Windows) and it lands as named layers: one group per colour ramp and a sample button. For variables, styles and components, use the plugin below.</p>
+      <p>Pick a screen and copy it. Paste into any Figma file with Cmd+V (Ctrl+V on Windows) and it lands as a full design in your active tokens: named groups for the sidebar, buttons, cards and charts, editable text layers, and icons and charts as vectors. For variables, styles and components, use the plugin below.</p>
+      <div class="copy-opts">
+        <label>Screen
+          <select id="copy-screen-pick">
+            <option value="dashboard">Dashboard</option>
+            <option value="table">Customers</option>
+            <option value="kanban">Roadmap</option>
+            <option value="auth">Sign in</option>
+          </select>
+        </label>
+        <label>Mode
+          <select id="copy-mode-pick"><option value="light">Light</option><option value="dark">Dark</option></select>
+        </label>
+        <label>Width
+          <select id="copy-width-pick"><option value="1440">Desktop 1440</option><option value="834">Tablet 834</option><option value="390">Mobile 390</option></select>
+        </label>
+      </div>
       <div class="checker-actions">
-        <button type="button" class="btn btn-primary" id="copy-figma">Copy for Figma</button>
+        <button type="button" class="btn btn-primary" id="copy-figma">Copy this screen</button>
+        <button type="button" class="btn" id="copy-figma-colours">Copy colours only</button>
       </div>
       <p class="muted" id="copy-figma-status" role="status" aria-live="polite"></p>
+      <p class="muted small">Figma can't receive auto layout or components through a paste, so the copy keeps exact positions. The AegisUI Figma plugin is the way to get those.</p>
+      <div id="copy-stage" aria-hidden="true"><div class="ae-preview" id="copy-preview-root" data-mode="light"></div></div>
     </section>
 
     <section aria-labelledby="install-title" class="card">
@@ -131,7 +152,11 @@
 
   <script src="../shared/aegis-contract.js"></script>
   <script src="bridge.js"></script>
-  <script src="copy-figma.js?v=2"></script>
+  <script src="../js/color.js"></script>
+  <script src="../js/tokens.js"></script>
+  <script src="../js/preview.js"></script>
+  <script src="../shared/aegis-figma-copy.js?v=1"></script>
+  <script src="copy-figma.js?v=3"></script>
   <script src="../shared/aegis-tips.js?v=2"></script>
 </body>
 </html>
