@@ -9,14 +9,14 @@
 :root { --aegis-nav-h: 2.75rem; }
 
 .aegis-nav {
-  --anav-bg: #0b0e10;
-  --anav-line: #262d33;
+  --anav-bg: #0c0e16;
+  --anav-line: #1e2333;
   --anav-text: #c9d2d8;
   --anav-text-strong: #f3f6f8;
-  --anav-hover: #1b2126;
-  --anav-current: #232b31;
-  --anav-accent: #e3b04f;
-  --anav-focus: #f2c46d;
+  --anav-hover: #151a29;
+  --anav-current: #1b2136;
+  --anav-accent: #8f9dff;
+  --anav-focus: #b3bdff;
   position: relative;
   z-index: 60;
   box-sizing: border-box;
@@ -124,12 +124,33 @@
 .aegis-tip {
   position: fixed; z-index: 70; right: max(1rem, env(safe-area-inset-right, 0px)); bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   width: min(20rem, calc(100vw - 2rem)); box-sizing: border-box; padding: 1rem;
-  background: #0b0e10; color: #c9d2d8; border: 1px solid #e3b04f; border-radius: 0.75rem;
+  background: #0c0e16; color: #c9d2d8; border: 1px solid #8f9dff; border-radius: 0.75rem;
   box-shadow: 0 1.25rem 3rem -1rem rgba(0,0,0,.7);
   font: 400 0.875rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark;
 }
 .aegis-tip h2 { margin: 0 0 0.25rem; font-size: 0.9375rem; color: #f3f6f8; }
 .aegis-tip p { margin: 0 0 0.6rem; }
-.aegis-tip .aegis-tip__use { padding: 0.5rem 0.6rem; border-radius: 0.5rem; background: #1b2126; color: #f3f6f8; font-size: 0.8125rem; }
-.aegis-tip button { min-height: 2.25rem; padding: 0 0.9rem; border: 0; border-radius: 0.5rem; background: #e3b04f; color: #14100a; font: 600 0.8125rem/1 inherit; font-family: inherit; cursor: pointer; }
-.aegis-tip button:focus-visible { outline: 2px solid #f2c46d; outline-offset: 2px; }
+.aegis-tip .aegis-tip__use { padding: 0.5rem 0.6rem; border-radius: 0.5rem; background: #151a29; color: #f3f6f8; font-size: 0.8125rem; }
+.aegis-tip button { min-height: 2.25rem; padding: 0 0.9rem; border: 0; border-radius: 0.5rem; background: #8f9dff; color: #0a0c18; font: 600 0.8125rem/1 inherit; font-family: inherit; cursor: pointer; }
+.aegis-tip button:focus-visible { outline: 2px solid #b3bdff; outline-offset: 2px; }
+
+/* Desktop: the menu becomes a left side panel, like a focused plugin.
+   Groups stack (Create, Check, Export) and the Tip button sits at the bottom. */
+@media (min-width: 1024px) {
+  :root { --aegis-nav-h: 0px; --aegis-nav-w: 13rem; }
+  body { padding-left: var(--aegis-nav-w) !important; }
+  .aegis-nav {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--aegis-nav-w);
+    flex-direction: column; align-items: stretch; gap: 0.5rem;
+    padding: 1rem 0.6rem; border-bottom: 0; border-right: 1px solid var(--anav-line);
+    overflow-y: auto; font-size: 0.875rem;
+  }
+  .aegis-nav__brand { padding: 0.25rem 0.6rem 0.75rem; font-size: 1rem; }
+  .aegis-nav__list { flex-direction: column; align-items: stretch; overflow: visible; gap: 0.125rem; }
+  .aegis-nav__list li { width: 100%; }
+  .aegis-nav__list a { display: flex; width: 100%; min-height: 2.5rem; padding: 0 0.7rem; }
+  .aegis-nav__list a[aria-current="page"]::after { left: 0; right: auto; top: 0.6rem; bottom: 0.6rem; width: 3px; height: auto; }
+  .aegis-nav__grp, .aegis-nav__grp:not(:first-child) { margin: 0.9rem 0 0.2rem; padding: 0 0.7rem; border-left: 0; font-size: 0.75rem; }
+  .aegis-nav__grp:first-child { margin-top: 0; }
+  .aegis-nav__tip { margin: auto 0 0; min-height: 2.5rem; }
+}
