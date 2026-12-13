@@ -28,7 +28,7 @@
     body += '<g id="Button / Primary"><rect x="' + pad + '" y="' + by + '" width="160" height="44" rx="8" fill="' + esc(mid) + '"/><text x="' + (pad + 80) + '" y="' + (by + 27) + '" text-anchor="middle" font-family="Inter, Arial" font-size="15" font-weight="600" fill="#ffffff">Get started</text></g>';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '"><g id="' + esc('AegisUI / ' + rec.name) + '"><rect width="' + width + '" height="' + height + '" fill="#ffffff"/>' + body + '</g></svg>';
   }
-  btn.addEventListener('click', function () {
+  if (btn) btn.addEventListener('click', function () {
     var K = window.AegisContract, r = K ? K.readBaseline() : { status: 'unavailable' };
     if (r.status !== 'ok') { out.textContent = 'No active tokens yet. Open the Studio once, then come back.'; return; }
     var text = svg(r.record);

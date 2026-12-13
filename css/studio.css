@@ -7,21 +7,21 @@
  */
 :root {
   color-scheme: dark;
-  --st-bg: #0e1113;
-  --st-panel: #14181b;
-  --st-panel-2: #1a1f23;
-  --st-raise: #212830;
-  --st-line: #262d33;
-  --st-line-2: #333c44;
+  --st-bg: #0b0d14;
+  --st-panel: #10131c;
+  --st-panel-2: #151927;
+  --st-raise: #1c2133;
+  --st-line: #222839;
+  --st-line-2: #2f3650;
   --st-text: #e4e9ec;
-  --st-text-2: #a3aeb6;
-  --st-text-3: #7f8a93;
-  --st-accent: #d9a441;
-  --st-accent-ink: #1b1406;
-  --st-accent-soft: rgb(217 164 65 / 0.14);
+  --st-text-2: #a7aec4;
+  --st-text-3: #8389a3;
+  --st-accent: #8f9dff;
+  --st-accent-ink: #0a0c18;
+  --st-accent-soft: rgb(143 157 255 / 0.14);
   --st-good: #6fcf97;
   --st-bad: #ff8a80;
-  --st-focus: #f2c46d;
+  --st-focus: #b3bdff;
   --st-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --st-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --st-r: 6px;
@@ -349,3 +349,36 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ── Menus: More and Download (one primary action in the top bar) ── */
+.menu { position: relative; }
+.menu .i--chev { width: 14px; height: 14px; margin-left: 2px; }
+.menu__pop { position: absolute; z-index: 80; top: calc(100% + 6px); right: 0; min-width: 240px; padding: 6px; background: var(--st-panel); border: 1px solid var(--st-line-2); border-radius: var(--st-r-lg); box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7); }
+.menu__pop--wide { width: min(340px, calc(100vw - 24px)); }
+.menu__item { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--st-r); background: transparent; color: var(--st-text); font: inherit; text-align: left; cursor: pointer; }
+.menu__item:hover, .menu__item:focus-visible { background: var(--st-raise); }
+.menu__item:focus-visible { outline: 2px solid var(--st-focus); outline-offset: -2px; }
+.menu__item > span { display: grid; gap: 2px; }
+.menu__item b { font-weight: 600; font-size: 13px; }
+.menu__item small { color: var(--st-text-2); font-size: 12px; }
+.menu__item .i { margin-top: 2px; flex: none; }
+.menu__item--main { background: var(--st-accent-soft); }
+.menu__label { margin: 8px 10px 2px; color: var(--st-text-3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.menu__note { margin: 6px 10px 4px; color: var(--st-text-3); font-size: 11.5px; line-height: 1.4; }
+.preset-row { display: flex; gap: 6px; align-items: center; }
+.preset-row select { min-width: 0; flex: 1; }
+
+/* ── My presets dialog ── */
+.mp-dialog { width: min(420px, calc(100% - 24px)); padding: 0; border: 1px solid var(--st-line-2); border-radius: var(--st-r-lg); background: var(--st-panel); color: var(--st-text); }
+.mp-dialog::backdrop { background: rgb(5 6 12 / 0.6); }
+.mp-form { display: grid; gap: 10px; padding: 18px; }
+.mp-form h2 { margin: 0; font-size: 16px; }
+.mp-form h3 { margin: 6px 0 0; font-size: 13px; color: var(--st-text-2); }
+.mp-form label { font-size: 12px; color: var(--st-text-2); }
+.mp-row, .mp-list li { display: flex; gap: 6px; align-items: center; }
+.mp-form input { flex: 1; min-width: 0; min-height: 32px; padding: 0 10px; border: 1px solid var(--st-line-2); border-radius: var(--st-r); background: var(--st-panel-2); color: var(--st-text); font: inherit; }
+.mp-form input:focus-visible { outline: 2px solid var(--st-focus); outline-offset: 1px; }
+.mp-hint { margin: 0; font-size: 12px; color: var(--st-text-2); }
+.mp-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 240px; overflow: auto; }
+.mp-empty { color: var(--st-text-3); font-size: 12.5px; }
+.mp-actions { display: flex; justify-content: flex-end; }

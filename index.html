@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3.5 5.2v6.3c0 5.3 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.2 8.5-10.5V5.2z' fill='%23d9a441'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/studio.css?v=2">
   <link rel="stylesheet" href="css/preview.css">
-  <link rel="stylesheet" href="shared/aegis-nav.css?v=3">
+  <link rel="stylesheet" href="shared/aegis-nav.css?v=4">
   <link rel="stylesheet" href="shared/aegis-tour.css?v=3">
   <style id="ae-live-tokens"></style>
 </head>
@@ -44,6 +44,8 @@
       <!-- aegis-nav:future-modules — Launch Kit adds its <li> here if it ever ships a page. See docs/INTEGRATION.md#navigation. -->
     </ul>
   </nav>
+  <script src="shared/aegis-navx.js?v=1"></script>
+  <script src="shared/aegis-feedback.js?v=1"></script>
 
   <header class="topbar">
     <div class="brand">
@@ -65,23 +67,45 @@
       </div>
       <div class="tfield">
         <label for="ds-preset">Preset</label>
-        <select id="ds-preset"></select>
+        <div class="preset-row"><select id="ds-preset"></select><button type="button" class="btn btn--ghost btn--sm" id="btn-save-preset" title="Save these settings as your own preset">Save</button></div>
       </div>
     </div>
     <div class="topbar__actions">
       <button type="button" class="btn btn--ghost btn--tour" id="btn-tour" aria-label="Take the tour">
         <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9M12 17.2v.1"/></svg><span>Tour</span>
       </button>
-      <label class="btn btn--ghost" for="import-file" title="Load an aegis.config.json">
-        <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span>Import</span>
-      </label>
-      <input type="file" id="import-file" accept="application/json,.json" class="sr-only">
-      <button type="button" class="btn btn--ghost" id="btn-reset">
-        <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset</span>
-      </button>
-      <button type="button" class="btn btn--accent" id="btn-quick-zip">
-        <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Download bundle</span>
-      </button>
+      <div class="menu" data-menu>
+        <button type="button" class="btn btn--ghost" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>More</span>
+        </button>
+        <div class="menu__pop" id="more-menu" hidden>
+          <label class="menu__item" for="import-file" title="Load an aegis.config.json">
+            <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg><span><b>Import settings</b><small>Load an aegis.config.json</small></span>
+          </label>
+          <input type="file" id="import-file" accept="application/json,.json" class="sr-only">
+          <button type="button" class="menu__item" id="btn-reset">
+            <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span><b>Reset</b><small>Back to Aegis Default</small></span>
+          </button>
+        </div>
+      </div>
+      <div class="menu" data-menu>
+        <button type="button" class="btn btn--accent" id="btn-quick-zip" aria-haspopup="true" aria-expanded="false" aria-controls="dl-menu">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Download</span>
+          <svg class="i i--chev" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="menu__pop menu__pop--wide" id="dl-menu" hidden>
+          <button type="button" class="menu__item menu__item--main" data-dl="zip"><span><b>Everything (.zip)</b><small>CSS, tokens, Tailwind, Figma variables, AI rules</small></span></button>
+          <p class="menu__label">Code</p>
+          <button type="button" class="menu__item" data-dl="css"><span><b>CSS variables</b><small>variables.css · light, dark, reduced motion</small></span></button>
+          <button type="button" class="menu__item" data-dl="tailwind"><span><b>Tailwind config</b><small>tailwind.config.js · uses your CSS variables</small></span></button>
+          <button type="button" class="menu__item" data-dl="json"><span><b>Design tokens</b><small>tokens.json · W3C format, Style Dictionary, Tokens Studio</small></span></button>
+          <button type="button" class="menu__item" data-dl="ai"><span><b>AI rule files (.zip)</b><small>CLAUDE.md, .cursorrules, AGENTS.md, system prompt</small></span></button>
+          <p class="menu__label">Figma</p>
+          <button type="button" class="menu__item" data-dl="figma"><span><b>Figma variables (.zip)</b><small>Light and Dark files for Figma's variable import</small></span></button>
+          <button type="button" class="menu__item" data-dl="copy-figma"><span><b>Copy for Figma</b><small>Paste colour ramps as named layers</small></span></button>
+          <p class="menu__note">Figma can't open .fig files made outside Figma, so use these two instead.</p>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -134,7 +158,7 @@
         </div>
       </details>
 
-      <details class="group" open>
+      <details class="group">
         <summary><span class="group__title">Typography</span><span class="group__meta" id="meta-type"></span></summary>
         <div class="group__body">
           <div class="two-col">
@@ -161,7 +185,7 @@
         </div>
       </details>
 
-      <details class="group" open>
+      <details class="group">
         <summary><span class="group__title">Spacing</span><span class="group__meta" id="meta-space"></span></summary>
         <div class="group__body">
           <fieldset class="seg" aria-describedby="grid-hint">
@@ -174,7 +198,7 @@
         </div>
       </details>
 
-      <details class="group" open>
+      <details class="group">
         <summary><span class="group__title">Border radius</span><span class="group__meta" id="meta-radius"></span></summary>
         <div class="group__body">
           <div class="range">
@@ -185,7 +209,7 @@
         </div>
       </details>
 
-      <details class="group" open>
+      <details class="group">
         <summary><span class="group__title">Shadow depth</span><span class="group__meta" id="meta-shadow"></span></summary>
         <div class="group__body">
           <div class="range">
@@ -196,7 +220,7 @@
         </div>
       </details>
 
-      <details class="group" open>
+      <details class="group">
         <summary><span class="group__title">Motion</span><span class="group__meta" id="meta-motion"></span></summary>
         <div class="group__body">
           <div class="range">
@@ -231,7 +255,7 @@
         </div>
       </details>
 
-      <details class="group" open>
+      <details class="group">
         <summary><span class="group__title">WCAG 2.2 AA audit</span><span class="group__meta" id="meta-audit"></span></summary>
         <div class="group__body">
           <p class="hint">Semantic pairs are resolved automatically to meet AA. Ratios are computed from the generated values.</p>
@@ -371,8 +395,10 @@
   <script src="js/preview.js"></script>
   <script src="presets/aegis-presets.js"></script>
   <script src="shared/aegis-contract.js"></script>
-  <script src="js/app.js"></script>
+  <script src="shared/aegis-mypresets.js?v=1"></script>
+  <script src="figma-plugin/copy-figma.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
   <script src="shared/aegis-start.js?v=1"></script>
-  <script src="shared/aegis-tour.js?v=2"></script>
+  <script src="shared/aegis-tour.js?v=3"></script>
 </body>
 </html>
