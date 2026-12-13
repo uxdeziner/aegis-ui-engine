@@ -36,15 +36,16 @@ const VAULT = require('../presets/aegis-presets.js');
 
 const PAGES = [
   { path: 'index.html', nav: 'Studio', ready: '#preview-root .ae-app' },
-  { path: 'auditor/auditor.html', nav: 'Auditor', ready: '#score-num' },
   { path: 'presets/index.html', nav: 'Preset Vault', ready: '#g-stage .g-frame' },
-  { path: 'figma-plugin/index.html', nav: 'Figma Bridge', ready: '#validate' },
-  { path: 'showcase/showcase.html', nav: 'Showcase', ready: '#main' },
-  { path: 'simulator/simulator.html', nav: 'Simulator', ready: '#ws[data-aegis-theme]' },
   { path: 'playground/playground.html', nav: 'Playground', ready: '#pg-list li' },
+  { path: 'auditor/auditor.html', nav: 'Auditor', ready: '#score-num' },
+  { path: 'simulator/simulator.html', nav: 'Simulator', ready: '#ws[data-aegis-theme]' },
+  { path: 'figma-plugin/index.html', nav: 'Figma Bridge', ready: '#validate' },
   { path: 'cli/index.html', nav: 'CLI', ready: '#cl-files tr' },
+  // Showcase moved out of the menu (its story now lives on the landing page); the page still works.
+  { path: 'showcase/showcase.html', nav: 'Showcase', inNav: false, ready: '#main' },
 ];
-const NAV_LABELS = PAGES.map((p) => p.nav);
+const NAV_LABELS = PAGES.filter((p) => p.inNav !== false).map((p) => p.nav);
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -104,7 +105,7 @@ async function test(name, fn) {
         });
         assert.ok(nav, 'shared navigation missing');
         assert.deepStrictEqual(nav.labels, NAV_LABELS);
-        assert.deepStrictEqual(nav.current, [p.nav], 'aria-current should mark exactly the current module');
+        assert.deepStrictEqual(nav.current, p.inNav === false ? [] : [p.nav], 'aria-current should mark exactly the current module');
         nav.rawHrefs.forEach((h) => assert.ok(!/^(\/|https?:)/.test(h), 'nav link is not relative: ' + h));
         for (const h of nav.hrefs) { const r = await page.request.get(h); assert.strictEqual(r.status(), 200, 'nav link broken: ' + h); }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -135,8 +136,6 @@ async function test(name, fn) {
     await page.waitForURL(/figma-plugin\/index\.html$/);
     await page.click('nav.aegis-nav >> text=Preset Vault');
     await page.waitForURL(/presets\/index\.html/);
-    await page.click('nav.aegis-nav >> text=Showcase');
-    await page.waitForURL(/showcase\/showcase\.html$/);
     await page.click('nav.aegis-nav >> text=Simulator');
     await page.waitForURL(/simulator\/simulator\.html$/);
     await page.click('nav.aegis-nav >> text=Playground');
@@ -912,6 +911,9 @@ async function test(name, fn) {
     await test(`tour @ ${vp}: shows once for a new member, walks 6 steps with each target in view, then Tour replays it and Esc skips`, async () => {
       const ctx = await context(vp, { tour: true });
       const page = await open(ctx, 'index.html');
+      // A new member answers Get started first; Esc keeps the current colour and the tour follows.
+      await page.waitForSelector('.aegis-start__card', { timeout: 5000 });
+      await page.keyboard.press('Escape');
       await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
       const state = () => page.evaluate(() => {
         const box = (n) => { if (!n) return null; const r = n.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -987,14 +989,48 @@ async function test(name, fn) {
     });
   }
 
+  await test('get started: five steps, colour picker and choices update the Studio, then the tour follows', async () => {
+    const ctx = await context('desktop', { tour: true });
+    const page = await open(ctx, 'index.html');
+    await page.waitForSelector('.aegis-start__card');
+    assert.match(await page.textContent('#aegis-start-count'), /Step 1 of 5/);
+    assert.strictEqual(await page.isVisible('#aegis-start-skip'), false, 'the colour step is required');
+    await page.fill('#aegis-start-hex', 'nope');
+    await page.click('#aegis-start-go');
+    assert.match(await page.textContent('#aegis-start-err'), /6-digit hex/);
+    await page.fill('#aegis-start-hex', '#0ea5e9');
+    assert.strictEqual(await page.inputValue('#c-primary-hex'), '#0ea5e9');
+    assert.strictEqual(await page.inputValue('#aegis-start-picker'), '#0ea5e9');
+    await page.click('#aegis-start-go');
+    assert.match(await page.textContent('#aegis-start-count'), /Step 2 of 5/);
+    await page.click('#aegis-start-skip');
+    await page.click('.aegis-start__opt >> text=Classic');
+    assert.strictEqual(await page.inputValue('#t-heading'), 'transitional');
+    await page.click('#aegis-start-go');
+    await page.click('.aegis-start__opt >> text=Round');
+    assert.strictEqual(await page.inputValue('#r-base'), '16');
+    await page.click('.aegis-start__opt >> text=Dense');
+    assert.strictEqual(await page.isChecked('input[name="grid"][value="4"]'), true);
+    await page.click('#aegis-start-go');
+    await page.click('.aegis-start__opt >> text=Cursor');
+    await page.click('#aegis-start-go');
+    await page.waitForSelector('.aegis-start', { state: 'detached' });
+    assert.strictEqual(await page.getAttribute('#fmt-tab-cursor', 'aria-selected'), 'true');
+    await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
+    noProblems(page);
+    await ctx.close();
+  });
+
   await test('tour: skipping counts as done, the record is per member, and ?tour=1 / ?tour=0 force or hide it', async () => {
     const ctx = await context('desktop', { tour: true });
     const page = await open(ctx, 'index.html');
+    await page.waitForSelector('.aegis-start__card');
+    await page.keyboard.press('Escape');
     await page.waitForSelector('.aegis-tour__card');
     await page.click('[data-tour="skip"]');
     await page.waitForSelector('.aegis-tour', { state: 'detached' });
-    const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('aegis-tour:')));
-    assert.deepStrictEqual(keys, ['aegis-tour:v1:' + member.USER.id]);
+    const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('aegis-tour:')).sort());
+    assert.deepStrictEqual(keys, ['aegis-tour:start:v1:' + member.USER.id, 'aegis-tour:v1:' + member.USER.id]);
     await page.goto(base + 'index.html?tour=1', { waitUntil: 'load' });
     await page.waitForSelector('.aegis-tour__card');
     await page.keyboard.press('Escape');
@@ -1004,6 +1040,8 @@ async function test(name, fn) {
     await page.waitForTimeout(400);
     assert.strictEqual(await page.$('.aegis-tour'), null, '?tour=0 should hide it');
     await page.goto(base + 'index.html', { waitUntil: 'load' });
+    await page.waitForSelector('.aegis-start__card', { timeout: 5000 });
+    await page.keyboard.press('Escape');
     await page.waitForSelector('.aegis-tour__card', { timeout: 5000 });
     noProblems(page);
     await ctx.close();

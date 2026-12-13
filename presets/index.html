@@ -23,20 +23,22 @@
   <link rel="stylesheet" href="aegis-presets.css">
   <link rel="stylesheet" href="aegis-components.css">
   <link rel="stylesheet" href="gallery/gallery.css">
-  <link rel="stylesheet" href="../shared/aegis-nav.css">
+  <link rel="stylesheet" href="../shared/aegis-nav.css?v=2">
 </head>
 <body class="g-body">
 
   <nav class="aegis-nav" aria-label="AegisUI modules">
     <span class="aegis-nav__brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 3.5 5.2v6.3c0 5.3 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.2 8.5-10.5V5.2z"/></svg><span>AegisUI</span></span>
     <ul class="aegis-nav__list">
+      <li class="aegis-nav__grp" aria-hidden="true">Create</li>
       <li><a href="../index.html">Studio</a></li>
-      <li><a href="../auditor/auditor.html">Auditor</a></li>
       <li><a href="../presets/index.html" aria-current="page">Preset Vault</a></li>
-      <li><a href="../figma-plugin/index.html">Figma Bridge</a></li>
-      <li><a href="../showcase/showcase.html">Showcase</a></li>
-      <li><a href="../simulator/simulator.html">Simulator</a></li>
       <li><a href="../playground/playground.html">Playground</a></li>
+      <li class="aegis-nav__grp" aria-hidden="true">Check</li>
+      <li><a href="../auditor/auditor.html">Auditor</a></li>
+      <li><a href="../simulator/simulator.html">Simulator</a></li>
+      <li class="aegis-nav__grp" aria-hidden="true">Export</li>
+      <li><a href="../figma-plugin/index.html">Figma Bridge</a></li>
       <li><a href="../cli/index.html">CLI</a></li>
       <!-- aegis-nav:future-modules — Launch Kit adds its <li> here if it ever ships a page. See docs/INTEGRATION.md#navigation. -->
     </ul>
@@ -90,5 +92,6 @@
   <div class="g-toast" id="g-toast" role="status" aria-live="polite"></div>
   <script src="aegis-presets.js"></script>
   <script src="gallery/gallery.js"></script>
+  <script src="../shared/aegis-tips.js?v=1"></script>
 </body>
 </html>

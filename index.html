@@ -21,8 +21,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3.5 5.2v6.3c0 5.3 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.2 8.5-10.5V5.2z' fill='%23d9a441'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/studio.css">
   <link rel="stylesheet" href="css/preview.css">
-  <link rel="stylesheet" href="shared/aegis-nav.css">
-  <link rel="stylesheet" href="shared/aegis-tour.css">
+  <link rel="stylesheet" href="shared/aegis-nav.css?v=2">
+  <link rel="stylesheet" href="shared/aegis-tour.css?v=2">
   <style id="ae-live-tokens"></style>
 </head>
 <body>
@@ -31,13 +31,15 @@
   <nav class="aegis-nav" aria-label="AegisUI modules">
     <span class="aegis-nav__brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 3.5 5.2v6.3c0 5.3 3.6 9.3 8.5 10.5 4.9-1.2 8.5-5.2 8.5-10.5V5.2z"/></svg><span>AegisUI</span></span>
     <ul class="aegis-nav__list">
+      <li class="aegis-nav__grp" aria-hidden="true">Create</li>
       <li><a href="index.html" aria-current="page">Studio</a></li>
-      <li><a href="auditor/auditor.html">Auditor</a></li>
       <li><a href="presets/index.html">Preset Vault</a></li>
-      <li><a href="figma-plugin/index.html">Figma Bridge</a></li>
-      <li><a href="showcase/showcase.html">Showcase</a></li>
-      <li><a href="simulator/simulator.html">Simulator</a></li>
       <li><a href="playground/playground.html">Playground</a></li>
+      <li class="aegis-nav__grp" aria-hidden="true">Check</li>
+      <li><a href="auditor/auditor.html">Auditor</a></li>
+      <li><a href="simulator/simulator.html">Simulator</a></li>
+      <li class="aegis-nav__grp" aria-hidden="true">Export</li>
+      <li><a href="figma-plugin/index.html">Figma Bridge</a></li>
       <li><a href="cli/index.html">CLI</a></li>
       <!-- aegis-nav:future-modules — Launch Kit adds its <li> here if it ever ships a page. See docs/INTEGRATION.md#navigation. -->
     </ul>
@@ -370,6 +372,7 @@
   <script src="presets/aegis-presets.js"></script>
   <script src="shared/aegis-contract.js"></script>
   <script src="js/app.js"></script>
-  <script src="shared/aegis-tour.js"></script>
+  <script src="shared/aegis-start.js?v=1"></script>
+  <script src="shared/aegis-tour.js?v=2"></script>
 </body>
 </html>
