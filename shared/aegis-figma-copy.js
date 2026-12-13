@@ -130,7 +130,7 @@
     var l = el.getAttribute('aria-label');
     if (l) return l;
     var h = el.querySelector && el.querySelector('h1,h2,h3,h4,[class*="__label"],[class*="title"]');
-    var t = (h || el).textContent || '';
+    var t = (h || el).innerText || (h || el).textContent || '';
     t = t.replace(/\s+/g, ' ').trim();
     return t.length > 32 ? t.slice(0, 31) + '…' : t;
   }
@@ -356,7 +356,9 @@
       if (!/none/.test(par)) { var s = Math.min(sx, sy); tx = (r.width - vb.width * s) / 2; ty = (r.height - vb.height * s) / 2; sx = sy = s; }
       var inner = Array.prototype.map.call(el.children, function (c) { return svgChild(c, alpha, cs); }).join('');
       if (!inner) return '';
-      var label = el.getAttribute('aria-label') || (el.querySelector('title') ? el.querySelector('title').textContent : '');
+      var useEl = el.querySelector(':scope > use'), sid = useEl && (useEl.getAttribute('href') || useEl.getAttribute('xlink:href') || '');
+      var label = el.getAttribute('aria-label') || (el.querySelector('title') ? el.querySelector('title').textContent : '') ||
+        (sid ? sid.replace(/^#(ae-i-)?/, '').replace(/-/g, ' ') : '');
       var k = el.classList.contains('ae-spark') ? 'Sparkline' : el.classList.contains('ae-chart') ? 'Chart' : 'Icon';
       return '<g id="' + esc(name(k + (label ? ' / ' + label : ''))) + '" transform="translate(' + n(r.left - ox + tx - vb.x * sx) + ' ' + n(r.top - oy + ty - vb.y * sy) + ') scale(' + n(sx * 1e4) / 1e4 + ' ' + n(sy * 1e4) / 1e4 + ')">' + inner + '</g>';
     }
