@@ -1,9 +1,7 @@
-/* AegisUI landing page
- * 1. Theme toggle (shares the "aegis-theme" key with the other AegisUI pages).
- * 2. Studio teaser: runs the real engine (js/color.js, js/tokens.js,
- *    js/compiler.js) on one brand colour and paints two previews with it.
- * 3. Early-access form: validates, then saves through AegisAuth.joinList().
- * 4. Sign in / account: passwordless email link (AegisAuth), signed-in state.
+/* AegisUI landing page: theme and accounts (the demos live in home.js)
+ * 1. Theme switch (shares the "aegis-theme" key with the other AegisUI pages).
+ * 2. Early-access form: validates, then saves through AegisAuth.joinList().
+ * 3. Sign in / account: passwordless email link (AegisAuth), signed-in state.
  */
 (function () {
   'use strict';
@@ -16,7 +14,12 @@
     if (t) return t;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  function syncToggle() { toggle.setAttribute('aria-pressed', String(currentTheme() === 'dark')); }
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function syncToggle() {
+    var dark = currentTheme() === 'dark';
+    toggle.setAttribute('aria-pressed', String(dark));
+    if (themeMeta) themeMeta.setAttribute('content', dark ? '#0b1017' : '#ffffff');
+  }
   toggle.addEventListener('click', function () {
     var next = currentTheme() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
@@ -25,97 +28,7 @@
   });
   syncToggle();
 
-  /* ---------------- 2. Studio teaser ---------------- */
-  var A = window.Aegis || {};
-  var hexInput = document.getElementById('brandHex');
-  var picker = document.getElementById('brandPicker');
-  var help = document.getElementById('brandHexHelp');
-  var scaleList = document.getElementById('scaleList');
-  var checks = document.getElementById('checks');
-  var checksNum = document.getElementById('checksNum');
-  var checksLabel = document.getElementById('checksLabel');
-  var engineNote = document.getElementById('engineNote');
-  var peek = document.getElementById('peek');
-  var presets = Array.prototype.slice.call(document.querySelectorAll('.lp-preset'));
-  var PEEK_LINES = 14;
-
-  // Semantic roles the previews read, mapped to CSS custom properties.
-  var ROLES = ['bg', 'surface', 'border', 'border-strong', 'text', 'text-muted', 'primary', 'on-primary', 'link', 'focus-ring', 'success-subtle', 'success-subtle-text'];
-  var VAR = { 'focus-ring': '--t-focus' };
-
-  function render(hex) {
-    if (!A.tokens || !A.color) { engineNote.textContent = 'The live engine did not load. Refresh the page to try again.'; return; }
-    var base = A.tokens.DEFAULT_STATE;
-    var state = JSON.parse(JSON.stringify(base));
-    state.color.primary = hex;
-    var tk = A.tokens.build(state);
-
-    // Scale strip
-    scaleList.textContent = '';
-    A.color.STOPS.forEach(function (stop) {
-      var c = tk.scales.primary[stop];
-      var li = document.createElement('li');
-      li.style.background = c;
-      li.style.color = A.color.contrast(c, '#ffffff') >= A.color.contrast(c, '#0d1626') ? '#ffffff' : '#0d1626';
-      li.textContent = stop;
-      li.title = stop + ' · ' + c;
-      if (stop === tk.anchor) { li.className = 'is-anchor'; li.title += ' (your colour)'; }
-      scaleList.appendChild(li);
-    });
-
-    // Previews
-    ['light', 'dark'].forEach(function (mode) {
-      var el = document.getElementById(mode === 'light' ? 'miniLight' : 'miniDark');
-      var S = tk.semantic[mode];
-      ROLES.forEach(function (r) { if (S[r]) el.style.setProperty(VAR[r] || '--t-' + r, S[r].hex); });
-    });
-
-    // Audit
-    var rows = tk.audit || [];
-    var pass = rows.filter(function (r) { return r.pass; }).length;
-    checksNum.textContent = pass + ' / ' + rows.length;
-    checksLabel.textContent = pass === rows.length ? 'WCAG AA contrast checks pass, light and dark' : 'contrast checks pass. The full Studio shows which pairs need work.';
-    checks.classList.toggle('is-warn', pass !== rows.length);
-    engineNote.textContent = (tk.notes && tk.notes.length) ? tk.notes[0] : '';
-
-    // CLAUDE.md peek (first lines only; the full file is an early-access feature)
-    if (A.compiler && A.compiler.claudeMd) {
-      peek.textContent = A.compiler.claudeMd(tk).split('\n').slice(0, PEEK_LINES).join('\n');
-    }
-  }
-
-  function apply(hex, from) {
-    var norm = A.color && A.color.isHex(hex) ? A.color.normalizeHex(hex) : null;
-    if (!norm) {
-      hexInput.setAttribute('aria-invalid', 'true');
-      help.textContent = 'That isn’t a hex colour. Try something like #1d63d8.';
-      help.classList.add('is-error');
-      return;
-    }
-    hexInput.removeAttribute('aria-invalid');
-    help.textContent = 'Six-digit hex, like #1d63d8.';
-    help.classList.remove('is-error');
-    if (from !== 'text') hexInput.value = norm;
-    if (from !== 'picker') picker.value = norm;
-    presets.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hex') === norm)); });
-    render(norm);
-  }
-
-  var typing;
-  hexInput.addEventListener('input', function () {
-    clearTimeout(typing);
-    var v = hexInput.value.trim();
-    if (v && v[0] !== '#') v = '#' + v;
-    if (/^#[0-9a-f]{6}$/i.test(v)) apply(v, 'text');
-    else typing = setTimeout(function () { if (v.length >= 4) apply(v, 'text'); }, 700);
-  });
-  hexInput.addEventListener('change', function () { var v = hexInput.value.trim(); apply(v[0] === '#' ? v : '#' + v); });
-  picker.addEventListener('input', function () { apply(picker.value, 'picker'); });
-  presets.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-hex'), 'preset'); }); });
-
-  apply(hexInput.value, 'init');
-
-  /* ---------------- 3. Early access ---------------- */
+  /* ---------------- 2. Early access ---------------- */
   /* Saves to the Supabase "signups" table via shared/aegis-auth.js.
    * submit() resolves to { ok, status }, see aegis-auth.js for the statuses. */
   var AUTH = window.AegisAuth || null;
@@ -182,7 +95,7 @@
     });
   });
 
-  /* ---------------- 4. Sign in / account ---------------- */
+  /* ---------------- 3. Sign in / account ---------------- */
   var accountBtn = document.getElementById('accountBtn');
   var accountBtnText = document.getElementById('accountBtnText');
   var dialog = document.getElementById('accountDialog');

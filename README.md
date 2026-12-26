@@ -12,7 +12,7 @@ AegisUI is a design-system toolkit built from static HTML, CSS and ES2017+ JavaS
 | **Simulator** | [`simulator/simulator.html`](simulator/simulator.html) | Shows a preset workspace through eight accessibility simulations (color-vision types, projector washout, 200% text, RTL, focus order) and exports a review report. It opens on the preset behind the active Studio tokens. A review aid, not a conformance test. Details: [`simulator/README.md`](simulator/README.md). |
 | **Playground** | [`playground/playground.html`](playground/playground.html) | Prompt-to-Component Sandbox: 39 copy-ready enterprise components styled only with tokens, with live preview in any preset, Copy HTML/CSS/JS and an AI prompt builder. It opens on the preset behind the active Studio tokens. Details: [`playground/README.md`](playground/README.md). |
 | **CLI** | [`cli/index.html`](cli/index.html) | Command builder for **aegis-init**, which scaffolds a preset into a project (`variables.css`, `tokens.json`, `CLAUDE.md`, `.cursorrules`). The page shows the exact files and byte counts the CLI writes. Details: [`cli/README.md`](cli/README.md). |
-| **Landing page** (private beta) | [`landing/index.html`](landing/index.html) | Sign-up page built from the case study: the problem, what AegisUI does, the 40 s demo, a live Studio teaser that runs the real engine on one brand colour, a **Get early access** form that saves to the Supabase `signups` table, email-link **Sign in** / sign out, and a [privacy page](landing/privacy.html). The page is `noindex` and not in the module nav until launch. |
+| **Landing page** (private beta) | [`landing/index.html`](landing/index.html) | Sign-up page, light by default with a dark switch: a colour picker that runs the real engine, seven short clips recorded in the app ([`landing/media/tour`](landing/media/tour)), the one-click fix, Figma, accessibility views, a savings estimate from the visitor's own numbers, a **Get early access** form that saves to the Supabase `signups` table, email-link **Sign in** / sign out, and a [privacy page](landing/privacy.html). The page is `noindex` and not in the module nav until launch. |
 
 Launch material (LinkedIn drafts, an architecture article and a demo script, with a claims checklist) lives in [`launch-kit/LAUNCH-GUIDE.md`](launch-kit/LAUNCH-GUIDE.md). It's Markdown only and isn't part of the app.
 
@@ -172,6 +172,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm test` on Node 18, 20 and 2
   - Auditor baseline validation and preview injection
   - Simulator, Playground and CLI page inheriting the active Studio tokens, and the CLI page's output matching a real dry run
   - canonical export and Figma Bridge validation, the zip contents, and Preset Vault → Studio
+  - landing demos, and its claims checked against the engine and the Auditor
   - landing sign-ups, sign-in, signed-in state, sign out, expired links and the privacy page, against a mocked Supabase (tests never reach the real project)
   - Playwright is development tooling only; the app never loads it. Set `SHOTS=dir` to save screenshots.
 
