@@ -509,7 +509,7 @@ async function test(name, fn) {
     await test(`landing/index.html @ ${vp}: loads with no errors or missing assets, no sideways scroll, AA text contrast in light and dark`, async () => {
       const ctx = await context(vp);
       const page = await open(ctx, 'landing/index.html');
-      await page.waitForSelector('#scaleList li', { timeout: 8000 });
+      await page.waitForSelector('#cssLines span', { timeout: 8000 });
       await wait(300);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 1, 'page scrolls sideways by ' + overflow + 'px');
@@ -525,8 +525,9 @@ async function test(name, fn) {
       for (const href of await page.$$eval('a[href]', (as) => as.map((a) => a.href).filter((h) => !h.includes('#')))) {
         const r = await page.request.get(href); assert.strictEqual(r.status(), 200, 'link broken: ' + href);
       }
-      const video = await page.request.get(base + 'landing/media/aegisui-demo.mp4');
-      assert.strictEqual(video.status(), 200, 'demo video missing');
+      for (const k of await page.$$eval('[data-clip]', (bs) => bs.map((b) => b.dataset.clip))) {
+        for (const ext of ['mp4', 'jpg']) assert.strictEqual((await page.request.get(base + `landing/media/tour/${k}.${ext}`)).status(), 200, `tour ${k}.${ext} missing`);
+      }
       if (SHOTS) {
         fs.mkdirSync(SHOTS, { recursive: true });
         await page.screenshot({ path: path.join(SHOTS, `landing-${vp}-full.png`), fullPage: true });
@@ -539,19 +540,35 @@ async function test(name, fn) {
     });
   }
 
-  await test('landing: Studio teaser runs the real engine; presets, typed hex and bad input all behave', async () => {
+  await test('landing: starts light whatever the system prefers; the switch turns it dark and is remembered', async () => {
+    const ctx = await context('desktop', { colorScheme: 'dark' });
+    const page = await open(ctx, 'landing/index.html');
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    assert.strictEqual(await bg(), 'rgb(255, 255, 255)');
+    assert.strictEqual(await page.getAttribute('#themeToggle', 'aria-pressed'), 'false');
+    await page.click('#themeToggle');
+    assert.strictEqual(await bg(), 'rgb(11, 16, 23)');
+    await page.reload();
+    assert.strictEqual(await page.getAttribute('#themeToggle', 'aria-pressed'), 'true');
+    assert.strictEqual(await bg(), 'rgb(11, 16, 23)');
+    noProblems(page);
+    await ctx.close();
+  });
+
+  await test('landing: the colour picker runs the real engine; presets, typed hex and bad input all behave', async () => {
     const ctx = await context();
     const page = await open(ctx, 'landing/index.html');
-    await page.waitForSelector('#scaleList li');
-    assert.strictEqual(await page.locator('#scaleList li').count(), 11);
-    assert.match(await page.textContent('#checksNum'), /^\d+ \/ \d+$/);
-    assert.match(await page.textContent('#peek'), /CLAUDE\.md/);
+    await page.waitForSelector('#cssLines span');
+    assert.strictEqual(await page.locator('#scaleList span').count(), 11);
+    assert.strictEqual(await page.textContent('#checksNum'), '32 of 32');
     const primary = () => page.evaluate(() => getComputedStyle(document.getElementById('miniLight')).getPropertyValue('--t-primary').trim());
     const before = await primary();
     await page.click('.lp-preset[data-hex="#7c3aed"]');
     assert.strictEqual(await page.inputValue('#brandHex'), '#7c3aed');
     assert.strictEqual(await page.getAttribute('.lp-preset[data-hex="#7c3aed"]', 'aria-pressed'), 'true');
     assert.notStrictEqual(await primary(), before, 'preview did not repaint');
+    assert.strictEqual(await page.textContent('#cssName'), 'violet');
+    assert.match(await page.textContent('#cssLines'), /--ae-primary-600: #7c3aed;/);
     await page.fill('#brandHex', '0f766e');
     await page.waitForFunction(() => document.querySelector('.lp-preset[data-hex="#0f766e"]').getAttribute('aria-pressed') === 'true');
     await page.fill('#brandHex', '#zzz');
@@ -559,6 +576,75 @@ async function test(name, fn) {
     assert.strictEqual(await page.getAttribute('#brandHex', 'aria-invalid'), 'true');
     assert.match(await page.textContent('#brandHexHelp'), /isn.t a hex colour/);
     noProblems(page);
+    await ctx.close();
+  });
+
+  await test('landing: claims match the product (variable count, CLAUDE.md lines, the 67 to 99 Auditor fix)', async () => {
+    const ctx = await context();
+    const page = await open(ctx, 'landing/index.html');
+    await page.waitForSelector('#cssLines span');
+    await page.addScriptTag({ url: base + 'js/compiler.js' });
+    const got = await page.evaluate(() => {
+      const A = window.Aegis, tk = A.tokens.build(A.tokens.DEFAULT_STATE), md = A.compiler.claudeMd(tk);
+      return { vars: new Set(A.tokens.toCSS(tk).match(/--[\w-]+(?=\s*:)/g)).size, title: document.getElementById('system-title').textContent, missing: Array.from(document.querySelectorAll('#ruleLines span')).map((s) => s.textContent).filter((t) => !md.includes(t)) };
+    });
+    assert.ok(got.title.startsWith(got.vars + ' variables'), `engine writes ${got.vars} variables, page says "${got.title}"`);
+    assert.deepStrictEqual(got.missing, [], 'rule lines not in the generated CLAUDE.md');
+    const aud = await open(ctx, 'auditor/auditor.html');
+    await aud.fill('#code', '<style>\n.card{background:#fff;border-radius:13px;padding:22px;width:320px;font-family:Poppins;box-shadow:0 0 25px rgba(120,60,255,.35)}\n.t{color:#b9b9c6;font-size:13px}\n.p{color:#a78bfa;font-size:34px;font-weight:800}\n.b{background:linear-gradient(90deg,#c084fc,#f0abfc);color:#fff;padding:11px 19px;border-radius:50px;margin-top:17px;cursor:pointer}\n.i{border:1px solid #eee;padding:9px;border-radius:7px;color:#ccc;outline:none;margin-top:15px}\n</style>\n<div class="card">\n<div class="t">Pro plan</div>\n<div class="p">$24</div>\n<input class="i" placeholder="Work email">\n<div class="b" onclick="buy()">Start now</div>\n</div>\n');
+    await aud.click('#run-audit');
+    await aud.waitForFunction(() => document.getElementById('score-num').textContent.trim() === '67', null, { timeout: 8000 });
+    await aud.click('#refactor-btn');
+    await aud.waitForFunction(() => document.getElementById('rf-before').textContent.trim() === '67' && document.getElementById('rf-after').textContent.trim() === '99', null, { timeout: 8000 });
+    noProblems(page);
+    await ctx.close();
+  });
+
+  await test('landing: tour, one-click fix, accessibility views and savings estimate work; no sideways scroll', async () => {
+    for (const vp of Object.keys(VIEWPORTS)) {
+      const ctx = await context(vp);
+      const page = await open(ctx, 'landing/index.html');
+      const video = page.locator('#tourVideo');
+      assert.strictEqual(await video.evaluate((v) => v.paused), true, 'video plays before it is in view');
+      await video.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => { const v = document.getElementById('tourVideo'); return !v.paused && v.currentTime > 0; }, null, { timeout: 8000 });
+      await page.click('[data-clip="figma"]');
+      await page.waitForFunction(() => { const v = document.getElementById('tourVideo'); return /figma\.mp4$/.test(v.currentSrc) && v.currentTime > 0; }, null, { timeout: 8000 });
+      assert.match(await page.textContent('#tourNote'), /Figma/);
+      await video.evaluate((v) => { v.currentTime = v.duration - 0.2; });
+      await page.waitForFunction(() => document.querySelector('[data-clip="code"]').getAttribute('aria-pressed') === 'true', null, { timeout: 8000 });
+      await page.waitForFunction(() => !document.getElementById('tourVideo').paused);
+      await video.evaluate((v) => v.pause());
+      await page.evaluate(() => window.scrollTo(0, 0)); await wait(300);
+      await video.scrollIntoViewIfNeeded(); await wait(400);
+      assert.strictEqual(await video.evaluate((v) => v.paused), true, 'a clip the visitor paused must stay paused');
+
+      await page.click('#fixBtn');
+      assert.strictEqual(await page.textContent('#fixScore'), '99');
+      assert.ok(await page.isVisible('text=What it fixed'));
+      assert.ok(!(await page.isVisible('text=What it found')));
+      await page.click('#fixBtn');
+      assert.strictEqual(await page.textContent('#fixScore'), '67');
+
+      for (const v of await page.$$eval('button[data-view]', (bs) => bs.map((b) => b.dataset.view))) {
+        await page.click(`button[data-view="${v}"]`);
+        const over = await page.evaluate(() => { const d = document.getElementById('seeDemo'); return Math.max(d.scrollWidth - d.clientWidth, document.documentElement.scrollWidth - window.innerWidth); });
+        assert.ok(over <= 1, `${vp}: "${v}" view overflows by ${over}px`);
+      }
+
+      assert.strictEqual(await page.textContent('#hoursBack'), '805');
+      await page.click('[data-people="100"]');
+      assert.strictEqual(await page.textContent('#hoursBack'), '8,050');
+      await page.fill('#calc-cut', '50');
+      assert.strictEqual(await page.textContent('#hoursBack'), '11,500');
+      assert.match(await page.textContent('#savings'), /not a measured result/);
+      noProblems(page);
+      await ctx.close();
+    }
+    const ctx = await context('desktop', { reducedMotion: 'reduce' });
+    const page = await open(ctx, 'landing/index.html');
+    await page.locator('#tourVideo').scrollIntoViewIfNeeded(); await wait(500);
+    assert.strictEqual(await page.locator('#tourVideo').evaluate((v) => v.paused), true, 'reduced motion: nothing plays by itself');
     await ctx.close();
   });
 

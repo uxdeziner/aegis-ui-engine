@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AegisUI · The design system your AI agents actually follow</title>
-  <meta name="description" content="AegisUI turns one brand colour into a WCAG-checked design system and the rule files your AI coding agent reads, so generated UI ships on-brand from the first pass. Private beta.">
+  <title>AegisUI · One brand colour in, a whole design system out</title>
+  <meta name="description" content="AegisUI turns one brand colour into a contrast-checked design system for Claude Code, Cursor, Figma and your code, and fixes AI-made screens in one click. Private beta.">
   <!-- Private beta: keep this page out of search results until launch. Remove before the public launch. -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AegisUI">
   <meta property="og:url" content="https://uxdeziner.github.io/aegis-ui-engine/landing/index.html">
-  <meta property="og:title" content="AegisUI: the design system your AI agents actually follow">
-  <meta property="og:description" content="One brand colour in. A WCAG-checked token system and CLAUDE.md, .cursorrules and AGENTS.md out. Private beta.">
+  <meta property="og:title" content="AegisUI: one brand colour in, a whole design system out">
+  <meta property="og:description" content="The same design system for Claude Code, Cursor, Figma and your code, so every AI-made screen matches. Private beta.">
   <meta property="og:image" content="https://uxdeziner.github.io/aegis-ui-engine/shared/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -22,314 +22,326 @@
   <meta name="twitter:image" content="https://uxdeziner.github.io/aegis-ui-engine/shared/og-image.png">
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z' fill='%232c56e0'/%3E%3Cpath d='m11 16 3.5 3.5L21.5 12' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <!-- Base tokens and primitives are shared with the case study (showcase), so both pages stay on one system. -->
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Base tokens and primitives are shared with the case study (showcase); home.css re-points them for this page. -->
   <link rel="stylesheet" href="../showcase/showcase.css">
-  <link rel="stylesheet" href="landing.css">
-  <link rel="stylesheet" href="landing-premium.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=5">
+  <link rel="stylesheet" href="home.css?v=5">
   <script>
-    /* The landing page is dark by design; it ignores the theme saved by the app pages. */
+    /* Light by default; a theme picked with the switch is remembered. */
+    try { if (localStorage.getItem('aegis-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
   </script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z" fill="currentColor"/><path d="m11 16 3.5 3.5L21.5 12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 32 32"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7L16 2Z" fill="currentColor"/><path d="m11 16 3.5 3.5L21.5 12" stroke="var(--color-action-text)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.2-1.8-1.2-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7" r="1.4" fill="currentColor"/></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <filter id="fx-deut" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.01182 0.04294 0.968881 0 0 0 0 0 1 0"/></filter>
   </svg>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container site-header__inner">
-      <a class="brand" href="#top" aria-label="AegisUI, back to top">
-        <svg class="brand__mark" style="color:var(--color-action)" aria-hidden="true"><use href="#i-shield"/></svg>
-        AegisUI <span class="brand__tag">Private beta</span>
-      </a>
-      <nav class="site-nav" aria-label="Sections">
-        <a href="#problem">Why</a>
-        <a href="#features">Product</a>
-        <a href="#demo">Film</a>
-        <a href="#try">Try it</a>
+    <div class="wrap site-header__inner">
+      <a class="brand" href="#top" aria-label="AegisUI, back to top"><svg class="brand__mark" aria-hidden="true"><use href="#i-shield"/></svg>AegisUI</a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#system">Design system</a>
+        <a href="#fix">Fix my code</a>
+        <a href="#figma">Figma</a>
+        <a href="#accessibility">Accessibility</a>
+        <a href="#savings">Savings</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <button class="btn btn--ghost theme-toggle" id="themeToggle" type="button" hidden aria-label="Switch colour theme">
-        <svg aria-hidden="true"><use href="#i-moon"/></svg><span class="lp-hide-sm">Theme</span>
-      </button>
-      <button class="btn btn--ghost lp-account-btn" id="accountBtn" type="button" aria-haspopup="dialog" aria-controls="accountDialog" aria-label="Sign in">
-        <svg aria-hidden="true"><use href="#i-user"/></svg><span class="lp-hide-sm" id="accountBtnText">Sign in</span>
-      </button>
-      <a class="btn btn--primary lp-header-cta" id="accessCta" href="#access">Get early access</a><a class="btn btn--primary lp-header-cta" id="openAppBtn" href="../index.html" hidden>Open AegisUI</a>
+      <button class="mode" id="themeToggle" type="button" aria-pressed="false" aria-label="Dark mode"><span class="mode__text">Dark</span><span class="mode__track" aria-hidden="true"><span></span></span></button>
+      <button class="signin" id="accountBtn" type="button" aria-haspopup="dialog" aria-controls="accountDialog" aria-label="Sign in"><span id="accountBtnText">Sign in</span></button>
+      <a class="cta cta--sm" id="accessCta" href="#access">Get early access</a><a class="cta cta--sm" id="openAppBtn" href="../index.html" aria-label="Open AegisUI" hidden>Open<span class="lp-hide-sm">&nbsp;AegisUI</span></a>
     </div>
   </header>
 
   <main id="main">
-    <!-- ================= HERO ================= -->
-    <section class="pm-hero" id="top" aria-labelledby="hero-title">
-      <div class="pm-rings" aria-hidden="true"><span></span><span></span></div>
-      <div class="container pm-hero__inner">
-        <p class="pm-eyebrow pm-rise">Private beta · now open</p>
-        <h1 id="hero-title" class="pm-rise pm-d1">Your brand. Every agent. On system.</h1>
-        <p class="pm-lede pm-rise pm-d2">AegisUI turns one brand colour into a complete, WCAG-checked design system, then hands it to Claude Code, Cursor and every AI agent as rules they actually follow.</p>
-        <div class="pm-actions pm-rise pm-d3">
-          <a class="btn btn--primary pm-btn" href="#access">Get early access <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn pm-btn pm-btn--ghost" href="#demo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg>Watch the 40-second film</a>
+    <!-- ================= HERO: the real token engine on one colour (home.js) ================= -->
+    <section class="hero2" id="top" aria-labelledby="hero-title">
+      <div class="wrap split">
+        <div class="hero2__copy">
+          <h1 id="hero-title">One brand colour in.<br>A whole design system out.</h1>
+          <p class="lede">Stop fixing off-brand AI screens by hand. AegisUI gives Claude Code, Cursor, Figma and your code the same design system, so every screen matches.</p>
+          <div class="btns"><a class="cta" href="#access">Get early access</a><a class="cta cta--line" href="#tour">Watch it work</a></div>
+          <p class="links"><a href="#fix">Fix AI-made code</a><a href="#savings">See what you could save</a></p>
         </div>
-        <p class="pm-fine pm-rise pm-d3">Runs in your browser · WCAG 2.2 AA checked · Works with Claude Code, Cursor and AGENTS.md</p>
+        <div class="try" id="try">
+          <h2 class="try__title">Try it. Pick a colour, or type yours.</h2>
+          <div class="swatches" role="group" aria-label="Example brand colours">
+              <button class="swatch lp-preset" type="button" data-hex="#1d63d8" data-name="blue" aria-pressed="true"><span style="background:#1d63d8"></span>Blue</button>
+              <button class="swatch lp-preset" type="button" data-hex="#7c3aed" data-name="violet" aria-pressed="false"><span style="background:#7c3aed"></span>Violet</button>
+              <button class="swatch lp-preset" type="button" data-hex="#0f766e" data-name="teal" aria-pressed="false"><span style="background:#0f766e"></span>Teal</button>
+              <button class="swatch lp-preset" type="button" data-hex="#e11d48" data-name="rose" aria-pressed="false"><span style="background:#e11d48"></span>Rose</button>
+              <button class="swatch lp-preset" type="button" data-hex="#f59e0b" data-name="amber" aria-pressed="false"><span style="background:#f59e0b"></span>Amber</button>
+          </div>
+          <div class="try__own">
+            <label for="brandHex">Your colour</label>
+            <input id="brandPicker" type="color" value="#1d63d8" aria-label="Pick your colour">
+            <input id="brandHex" type="text" value="#1d63d8" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="brandHexHelp">
+            <p id="brandHexHelp" role="status"></p>
+          </div>
+          <div class="shots">
+              <div class="shot" id="miniLight"><div class="shot__top"><strong>Revenue</strong><span class="shot__tag">Light</span></div>
+                <div class="shot__bars" aria-hidden="true"><span style="height:38%"></span><span style="height:52%"></span><span style="height:44%"></span><span style="height:66%"></span><span style="height:58%"></span><span style="height:80%"></span><span style="height:72%"></span><span style="height:100%"></span></div>
+                <div class="shot__btns"><span class="shot__b1">Export</span><span class="shot__b2">Share</span></div></div>
+              <div class="shot" id="miniDark"><div class="shot__top"><strong>Revenue</strong><span class="shot__tag">Dark</span></div>
+                <div class="shot__bars" aria-hidden="true"><span style="height:38%"></span><span style="height:52%"></span><span style="height:44%"></span><span style="height:66%"></span><span style="height:58%"></span><span style="height:80%"></span><span style="height:72%"></span><span style="height:100%"></span></div>
+                <div class="shot__btns"><span class="shot__b1">Export</span><span class="shot__b2">Share</span></div></div>
+          </div>
+          <div class="ramp ramp--lg" id="scaleList" data-ramp="primary" aria-hidden="true"></div>
+          <p class="checks" id="checks" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><span id="checksNum">32 of 32</span> <span id="checksLabel">contrast checks pass, light and dark</span></span></p>
+        </div>
+      </div>
+    </section>
 
-        <div class="pm-stage" id="pmStage" aria-hidden="true">
-          <div class="pm-stack" id="pmStack">
-            <div class="pm-layer pm-layer--tokens">
-              <span class="pm-layer__tag">Layer 1 · Tokens</span>
-              <div class="pm-ramp"><i style="background:#eef4ff"></i><i style="background:#adc8ff"></i><i style="background:#4a83ea"></i><i style="background:#1d63d8"></i><i style="background:#123d88"></i><i style="background:#081a3c"></i></div>
-              <code class="pm-layer__code">--ae-color-action: var(--ae-primary-600);</code>
-            </div>
-            <div class="pm-layer pm-layer--light">
-              <span class="pm-layer__tag">Layer 2 · Light</span>
-              <span class="pm-inv__label">Invoice #2041</span><span class="pm-inv__amt">$4,280.00</span>
-              <span class="pm-inv__btns"><b class="pm-b1">Pay now</b><b class="pm-b2">Details</b></span>
-            </div>
-            <div class="pm-layer pm-layer--dark">
-              <span class="pm-layer__tag">Layer 3 · Dark</span>
-              <span class="pm-inv__label">Invoice #2041</span><span class="pm-inv__amt">$4,280.00</span>
-              <span class="pm-inv__btns"><b class="pm-b1">Pay now</b><b class="pm-b2">Details</b></span>
-            </div>
-            <span class="pm-chip pm-chip--a">WCAG AA ✓</span>
-            <span class="pm-chip pm-chip--b">--ae-color-action</span>
-            <span class="pm-chip pm-chip--c">CLAUDE.md</span>
+    <!-- ================= TOUR: clips recorded in the real app ================= -->
+    <section class="sec sec--tint" id="tour" aria-labelledby="tour-title">
+      <div class="wrap stack">
+        <div class="head"><h2 id="tour-title">Watch the real product work.</h2><p class="lede">Recorded in AegisUI, no sign-up needed. Pick any part, or let it play through.</p></div>
+        <div class="tour">
+          <div class="tour__list" role="group" aria-label="Choose a demo">
+            <button class="pick" type="button" aria-pressed="true" data-clip="brand" data-note="Name your system and type a brand colour. Every button, chart and shade follows.">Add your brand</button>
+            <button class="pick" type="button" aria-pressed="false" data-clip="presets" data-note="Jump between ready-made styles, then change the corners and text size.">Try presets and sizes</button>
+            <button class="pick" type="button" aria-pressed="false" data-clip="screens" data-note="Check your brand on a dashboard, table, board and sign-in page, then on tablet, phone and in dark.">See every screen</button>
+            <button class="pick" type="button" aria-pressed="false" data-clip="figma" data-note="Copy the whole table screen in one click, ready to paste into Figma as layers.">Copy to Figma</button>
+            <button class="pick" type="button" aria-pressed="false" data-clip="code" data-note="Take the rules for Claude Code and Cursor, and the CSS for your project.">Get the code</button>
+            <button class="pick" type="button" aria-pressed="false" data-clip="fix" data-note="Paste outside code, press one button and watch the score go from 67 to 99.">Fix pasted code</button>
+            <button class="pick" type="button" aria-pressed="false" data-clip="access" data-note="See a screen with colour blindness, no colour, double-size text and right to left.">Check accessibility</button>
+          </div>
+          <div class="tour__stage">
+            <video id="tourVideo" controls muted playsinline preload="none" width="1280" height="800" src="media/tour/brand.mp4" poster="media/tour/brand.jpg" aria-label="Silent product recording" aria-describedby="tourNote"></video>
+            <p id="tourNote">Name your system and type a brand colour. Every button, chart and shade follows.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="pm-strip" aria-label="Works with">
-      <div class="container pm-strip__inner">
-        <span class="pm-strip__lead">Works with</span><span>Claude Code</span><span>Cursor</span><span>AGENTS.md</span><span>Figma tokens</span><span>WCAG 2.2 AA</span>
-      </div>
-    </section>
-
-    <!-- ================= PROBLEM ================= -->
-    <section class="pm-section" id="problem" aria-labelledby="problem-title">
-      <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow pm-eyebrow--warn">The problem</p>
-          <h2 id="problem-title">AI doesn’t write bad UI. It writes generic UI.</h2>
-          <p>Every prompt starts with zero brand context. New colours on every run, contrast that passes by accident, and every off-brand screen comes back to you as rework.</p>
-        </div>
-        <div class="pm-compare">
-          <article class="pm-ba pm-ba--bad pm-reveal">
-            <p class="pm-ba__tag">Without AegisUI · score 29</p>
-            <div class="pm-slop" aria-hidden="true">
-              <span class="pm-slop__l">Invoice #2041</span><span class="pm-slop__a">$4,280.00</span>
-              <span class="pm-slop__btns"><b>Pay now</b><b>Details</b></span>
-            </div>
-            <ul><li>Random hex values, not your brand</li><li>Button text that fails contrast</li><li>A new style on every prompt</li></ul>
-          </article>
-          <article class="pm-ba pm-ba--good pm-reveal">
-            <p class="pm-ba__tag">With AegisUI · score 93</p>
-            <div class="pm-clean" aria-hidden="true">
-              <span class="pm-clean__l">Invoice #2041</span><span class="pm-clean__a">$4,280.00</span>
-              <span class="pm-clean__btns"><b>Pay now</b><b>Details</b></span>
-            </div>
-            <ul><li>Every value comes from your tokens</li><li>WCAG AA checked, light and dark</li><li>The same system on every run</li></ul>
-          </article>
+    <!-- ================= WHY ================= -->
+    <section class="sec" id="why" aria-labelledby="why-title">
+      <div class="wrap split">
+        <div class="head"><h2 id="why-title">A better prompt fixes one screen. A system fixes them all.</h2><p class="lede">You can prompt your way to a good screen. The next person, tool or chat still picks a different blue and a different button. Someone then has to make them match.</p></div>
+        <div class="why">
+          <div><h3>Three good prompts, three different brands</h3>
+            <div class="minis">
+              <div class="mini mini--a"><div class="mini__card"><span>Billing</span><strong>$4,280</strong><span class="mini__btn">Pay now</span></div><p>Blue, 8px corners</p></div>
+              <div class="mini mini--b"><div class="mini__card"><span>Team</span><strong>12 people</strong><span class="mini__btn">Invite</span></div><p>Indigo, round</p></div>
+              <div class="mini mini--c"><div class="mini__card"><span>Reports</span><strong>38 ready</strong><span class="mini__btn">Export</span></div><p>Teal, square</p></div>
+            </div></div>
+          <div><h3>Same prompts with AegisUI, one brand</h3>
+            <div class="minis">
+              <div class="mini mini--ok"><div class="mini__card"><span>Billing</span><strong>$4,280</strong><span class="mini__btn">Pay now</span></div><p>Your blue, 8px corners</p></div>
+              <div class="mini mini--ok"><div class="mini__card"><span>Team</span><strong>12 people</strong><span class="mini__btn">Invite</span></div><p>Your blue, 8px corners</p></div>
+              <div class="mini mini--ok"><div class="mini__card"><span>Reports</span><strong>38 ready</strong><span class="mini__btn">Export</span></div><p>Your blue, 8px corners</p></div>
+            </div></div>
+          <p class="why__note">Example screens, drawn to show the idea.</p>
         </div>
       </div>
     </section>
 
-    <!-- ================= FILM ================= -->
-    <section class="pm-section pm-section--tight" id="demo" aria-labelledby="demo-title">
-      <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow">The 40-second film</p>
-          <h2 id="demo-title">Watch AI slop become on-brand UI.</h2>
-        </div>
-        <figure class="pm-film pm-reveal">
-          <video controls muted playsinline preload="none" poster="media/aegisui-demo-poster.jpg" aria-describedby="demo-desc">
-            <source src="media/aegisui-demo.mp4" type="video/mp4">
-          </video>
-          <figcaption id="demo-desc" class="lp-video__cap">
-            No sound. On screen: the Studio builds a full system from one brand colour, light and dark modes come from the same tokens, the export panel writes CSS variables, design tokens and AI rule files, and the Auditor refactors a sample dashboard from a score of 29 to 93.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- ================= AUDITOR ================= -->
-    <section class="pm-band" id="auditor" aria-labelledby="auditor-title">
-      <div class="container pm-auditor">
-        <div class="pm-reveal">
-          <p class="pm-eyebrow">The Auditor</p>
-          <h2 id="auditor-title">From AI slop to on-system. In one refactor.</h2>
-          <p class="pm-muted">It scores what your agent generated, then rewrites it onto your tokens.</p>
-          <p class="pm-fine">Scores from the Auditor’s own “Div-Soup Dashboard” sample. Your results depend on your code.</p>
-        </div>
-        <div class="pm-reveal">
-          <p class="pm-score" aria-label="Score went from 29 to 93 out of 100"><span class="pm-score__from">29</span><span class="pm-score__arrow" aria-hidden="true">→</span><span class="pm-score__to" data-count="93">93</span><span class="pm-score__of">/100</span></p>
-          <dl class="pm-rows">
-            <div><dt>Token use</dt><dd>14 → <b>82</b></dd></div>
-            <div><dt>WCAG</dt><dd>13 → <b>100</b></dd></div>
-            <div><dt>Semantic HTML</dt><dd>41 → <b>90</b></dd></div>
-            <div><dt>Hierarchy</dt><dd>55 → <b>100</b></dd></div>
+    <!-- ================= SYSTEM ================= -->
+    <section class="sec sec--tint" id="system" aria-labelledby="system-title">
+      <div class="wrap stack">
+        <div class="head"><h2 id="system-title">175 variables, named and ready to use.</h2><p class="lede">Change your brand colour, and everything linked to it updates. The status colours stay clear and familiar.</p></div>
+        <div class="tokens">
+          <dl>
+            <div class="row"><dt>Primary</dt><dd><div class="ramp" data-ramp="primary" aria-hidden="true"></div></dd></div>
+            <div class="row"><dt>Neutral</dt><dd><div class="ramp" data-ramp="neutral" aria-hidden="true"></div></dd></div>
+            <div class="row"><dt>Success</dt><dd><div class="ramp" data-ramp="success" aria-hidden="true"></div></dd></div>
+            <div class="row"><dt>Warning</dt><dd><div class="ramp" data-ramp="warning" aria-hidden="true"></div></dd></div>
+            <div class="row"><dt>Danger</dt><dd><div class="ramp" data-ramp="danger" aria-hidden="true"></div></dd></div>
+            <div class="row"><dt>Info</dt><dd><div class="ramp" data-ramp="info" aria-hidden="true"></div></dd></div>
           </dl>
-          <p class="pm-cta-row"><button type="button" class="btn btn--primary pm-join">Get free access to audit your UI</button></p>
+          <dl>
+            <div class="row"><dt>Typography</dt><dd class="t-type"><span style="font-size:36px">Aa</span><span style="font-size:28px">Aa</span><span style="font-size:22px">Aa</span><span style="font-size:17px">Aa</span><small>9 sizes, 3 font roles</small></dd></div>
+            <div class="row"><dt>Spacing</dt><dd class="t-space" aria-hidden="true"><span style="width:4px"></span><span style="width:8px"></span><span style="width:12px"></span><span style="width:16px"></span><span style="width:24px"></span><span style="width:32px"></span><span style="width:48px"></span></dd></div>
+            <div class="row"><dt>Borders and corners</dt><dd class="t-radius" aria-hidden="true"><span style="border-radius:0px"></span><span style="border-radius:4px"></span><span style="border-radius:8px"></span><span style="border-radius:12px"></span><span style="border-radius:16px"></span></dd></div>
+            <div class="row"><dt>Shadows</dt><dd class="t-shadow" aria-hidden="true"><span></span><span></span><span></span><span></span></dd></div>
+            <div class="row"><dt>Motion</dt><dd><small>4 speeds and 4 easing curves, from 120 to 450 ms</small></dd></div>
+          </dl>
+        </div>
+        <div class="codes">
+          <div class="code"><h3>variables.css for <span id="cssName">blue</span></h3><div class="code__lines" id="cssLines"></div></div>
+          <div class="code"><h3>CLAUDE.md, the rules your AI follows</h3><div class="code__lines code__lines--rules" id="ruleLines"><span>1. Style values come from `var(--ae-*)` tokens. No literal colours, font sizes or off-grid spacing.</span><span>2. Use semantic tokens (`--ae-color-surface`), never palette primitives (`--ae-neutral-100`).</span><span>3. Write semantic HTML5: real buttons, links, labels, landmarks, headings in order.</span><span>6. Missing token? Do not invent one. Use the closest token and add a `TOKEN-REQUEST` comment.</span></div></div>
+        </div>
+        <p class="note">These are lines from the real files. Pick another colour at the top of the page and the CSS changes too.</p>
+      </div>
+    </section>
+
+    <!-- ================= FIX: numbers from a real Auditor run on this sample (checked in tests/e2e.cjs) ================= -->
+    <section class="sec" id="fix" aria-labelledby="fix-title">
+      <div class="wrap stack">
+        <div class="head"><h2 id="fix-title">Paste code from anywhere. Fix it in one click.</h2><p class="lede">Bring HTML and CSS from ChatGPT, Claude, Cursor, v0 or an old project. The Auditor finds what’s wrong and rewrites it for you.</p></div>
+        <div class="fixer" id="fixer">
+          <div class="fixer__top">
+            <p class="fixer__score" aria-live="polite"><strong id="fixScore">67</strong> <span id="fixFound">out of 100, 27 problems found</span></p>
+            <button class="cta" id="fixBtn" type="button">Fix in one click</button>
+          </div>
+          <div class="fixer__cols">
+            <div class="fixer__code">
+              <div data-when="before"><h3>Code you pasted</h3><div class="snip"><span>.t { color: #b9b9c6;</span><span>font-size: 13px }</span><span>.card { padding: 22px;</span><span>border-radius: 13px }</span><span>&lt;input placeholder="Work email"&gt;</span><span>&lt;div onclick="buy()"&gt;Start now</span><span>&lt;/div&gt;</span></div></div>
+              <div data-when="after" hidden><h3>Clean code</h3><div class="snip"><span>.t { color: var(--color-text);</span><span>font-size: var(--text-sm) }</span><span>.card { padding: var(--space-5);</span><span>border-radius: var(--radius-xl) }</span><span>&lt;input aria-label="Work email"&gt;</span><span>&lt;button type="button"&gt;Start now</span><span>&lt;/button&gt;</span></div></div>
+            </div>
+            <div class="fixer__view"><div class="sample" aria-hidden="true"><span class="sample__small">Pro plan</span><strong>$24</strong><span class="sample__input">Work email</span><span class="sample__btn">Start now</span></div></div>
+            <div class="fixer__list">
+              <div data-when="before"><h3>What it found</h3><ul>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Three pieces of text are too pale</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>The button doesn’t work with a keyboard</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>The email box has no label</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Keyboard focus is hidden</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Colours and sizes are typed in by hand</li>
+              </ul><p>These are the main ones.</p></div>
+              <div data-when="after" hidden><h3>What it fixed</h3><ul>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Text is dark enough to read</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>The button works with a keyboard</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>The email box has a label</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Keyboard focus is visible</li>
+                <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Colours and sizes are named tokens</li>
+              </ul><p>Left for you: the email box border is still pale.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="proof">
+          <div><p class="proof__big">403 problems down to 18, across our four sample pages.</p><p class="lede">You see the score before and after, and every line that changed. Then copy or download the clean code. Nothing you paste is run.</p></div>
+          <img class="only-light" loading="lazy" width="1440" height="900" src="media/auditor-light.webp" alt="The AegisUI Auditor, marking 85 problems on an AI-made page and scoring it 44 out of 100">
+          <img class="only-dark" loading="lazy" width="1440" height="900" src="media/auditor-dark.webp" alt="The AegisUI Auditor, marking 85 problems on an AI-made page and scoring it 44 out of 100">
         </div>
       </div>
     </section>
 
-    <!-- ================= FEATURES ================= -->
-    <section class="pm-section" id="features" aria-labelledby="features-title">
-      <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow">What you get</p>
-          <h2 id="features-title">Put your design system where the agent can read it.</h2>
+    <!-- ================= FIGMA ================= -->
+    <section class="sec sec--tint" id="figma" aria-labelledby="figma-title">
+      <div class="wrap stack">
+        <div class="head"><h2 id="figma-title">Take it into Figma. Take it into code.</h2><p class="lede">Designers and developers start from the same colours, spacing and names.</p></div>
+        <div class="figma">
+          <div class="ways">
+            <div><h3>Copy a screen in one click</h3><p>Choose a dashboard, table, kanban board, sign-in or settings screen. Click copy, then paste it into Figma as named layers with editable text.</p></div>
+            <div><h3>Import your variables</h3><p>Download the light and dark files and import them into Figma. Your colours stay linked to each other.</p></div>
+            <div><h3>Build the full library <span class="tag">In testing</span></h3><p>Our Figma plugin adds text styles, buttons, inputs, cards and a style guide page.</p></div>
+          </div>
+          <div class="board" aria-hidden="true">
+            <div class="board__top"><span>Your Figma file</span><span class="board__ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Dashboard pasted</span></div>
+            <div class="board__body">
+              <div class="board__layers"><strong>Layers</strong><b>Dashboard</b><span>Sidebar</span><span>Header</span><span>KPI cards</span><span>Revenue chart</span><span>Orders table</span></div>
+              <div class="board__canvas"><div class="frame"><strong>Dashboard</strong><div class="frame__kpis"><span>Revenue<b>$48.2k</b></span><span>Orders<b>1,284</b></span></div><div class="frame__bars"><span style="height:40%"></span><span style="height:58%"></span><span style="height:46%"></span><span style="height:72%"></span><span style="height:64%"></span><span style="height:88%"></span><span style="height:100%"></span></div></div></div>
+            </div>
+          </div>
         </div>
-        <div class="pm-bento">
-          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Studio</p><h3>One colour in. A full system out.</h3><p>Colour scales, type, spacing, radius, elevation and motion, in light and dark, each pairing checked against WCAG AA.</p></article>
-          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">AI rule files</p><h3>Rules your agents obey.</h3><p><code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>AGENTS.md</code> and a system prompt, written from your tokens.</p></article>
-          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">Exports</p><h3>Ship it anywhere.</h3><p>CSS variables, W3C tokens, Figma token sync, a CLI and 12 starter presets.</p></article>
-          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Private by design</p><h3>Runs in your browser.</h3><p>No uploads and no framework lock-in. Your brand stays on your machine.</p></article>
-        </div>
-        <p class="pm-cta-row pm-cta-row--center"><a class="btn btn--secondary" href="#try">Try the real engine below</a></p>
+        <div class="tocode"><strong>Going straight to code?</strong><p>Download the same system as CSS variables, a Tailwind theme or design tokens. Copy any of the 39 components as plain HTML, CSS and JavaScript.</p></div>
       </div>
     </section>
 
-    <!-- ================= TRY IT (Studio teaser) ================= -->
-    <section class="section" id="try" aria-labelledby="try-title">
-      <div class="container">
-        <div class="section__head">
-          <span class="eyebrow">Free · no sign-up · the real engine</span>
-          <h2 id="try-title">Type your brand colour. Read what your agent will follow.</h2>
-          <p>Not a colour swap. AegisUI builds the full scale, checks every pairing against WCAG in light and dark, and writes the rule file Claude Code reads before it touches your UI. It all runs in your browser.</p>
-        </div>
-
-        <div class="lp-try">
-          <div class="card lp-try__controls">
-            <div class="field">
-              <label class="field__label" for="brandHex">Brand colour (hex)</label>
-              <div class="lp-colorrow">
-                <input class="lp-swatch-input" id="brandPicker" type="color" value="#1d63d8" aria-label="Pick brand colour">
-                <input class="input" id="brandHex" type="text" value="#1d63d8" inputmode="text" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="brandHexHelp">
-              </div>
-              <p class="lp-help" id="brandHexHelp">Six-digit hex, like #1d63d8.</p>
-            </div>
-            <div class="lp-presets" role="group" aria-label="Example brand colours">
-              <button class="lp-preset" type="button" data-hex="#1d63d8" aria-pressed="true"><span style="background:#1d63d8"></span>Blue</button>
-              <button class="lp-preset" type="button" data-hex="#7c3aed" aria-pressed="false"><span style="background:#7c3aed"></span>Violet</button>
-              <button class="lp-preset" type="button" data-hex="#0f766e" aria-pressed="false"><span style="background:#0f766e"></span>Teal</button>
-              <button class="lp-preset" type="button" data-hex="#e11d48" aria-pressed="false"><span style="background:#e11d48"></span>Rose</button>
-              <button class="lp-preset" type="button" data-hex="#f59e0b" aria-pressed="false"><span style="background:#f59e0b"></span>Amber</button>
-            </div>
-
-            <div class="lp-scale" aria-label="Generated primary scale, 50 to 950">
-              <ol id="scaleList" class="lp-scale__list"></ol>
-            </div>
-
-            <div class="lp-checks" id="checks" aria-live="polite">
-              <span class="lp-checks__num" id="checksNum">–</span>
-              <span class="lp-checks__label" id="checksLabel">contrast checks pass</span>
-            </div>
-            <p class="lp-help" id="engineNote" aria-live="polite"></p>
+    <!-- ================= ACCESSIBILITY ================= -->
+    <section class="sec" id="accessibility" aria-labelledby="a11y-title">
+      <div class="wrap stack">
+        <div class="head"><h2 id="a11y-title">See your screen the way more people see it.</h2><p class="lede">Accessibility is built in from the first colour, not checked at the end. Try a view.</p></div>
+        <div class="see">
+          <div class="see__list" role="group" aria-label="Accessibility view">
+            <button class="pick" type="button" aria-pressed="true" data-view="typical" data-note="This is the starting point.">Typical view</button>
+            <button class="pick" type="button" aria-pressed="false" data-view="deut" data-note="The colours look alike now, but the words still say what each status is.">Red-green colour blind</button>
+            <button class="pick" type="button" aria-pressed="false" data-view="mono" data-note="Nothing here depends on colour alone.">No colour</button>
+            <button class="pick" type="button" aria-pressed="false" data-view="glare" data-note="Weak text disappears first in a bright room.">Bright projector</button>
+            <button class="pick" type="button" aria-pressed="false" data-view="big" data-note="Text doubles in size, and nothing gets cut off.">Text at 200%</button>
+            <button class="pick" type="button" aria-pressed="false" data-view="rtl" data-note="The layout mirrors for languages such as Arabic and Hebrew.">Right to left</button>
           </div>
-
-          <div class="lp-try__previews">
-            <div class="lp-mini" id="miniLight" data-mode="light" aria-label="Light mode preview">
-              <div class="lp-mini__tag">Light</div>
-              <div class="lp-mini__card">
-                <div class="lp-mini__row"><strong>Q4 billing</strong><span class="lp-mini__badge">Paid</span></div>
-                <p class="lp-mini__muted">3 invoices due this week. <a href="#try" class="lp-mini__link">Review</a></p>
-                <div class="lp-mini__actions"><span class="lp-mini__btn">Create invoice</span><span class="lp-mini__btn2">Export</span></div>
-              </div>
-            </div>
-            <div class="lp-mini" id="miniDark" data-mode="dark" aria-label="Dark mode preview">
-              <div class="lp-mini__tag">Dark</div>
-              <div class="lp-mini__card">
-                <div class="lp-mini__row"><strong>Q4 billing</strong><span class="lp-mini__badge">Paid</span></div>
-                <p class="lp-mini__muted">3 invoices due this week. <a href="#try" class="lp-mini__link">Review</a></p>
-                <div class="lp-mini__actions"><span class="lp-mini__btn">Create invoice</span><span class="lp-mini__btn2">Export</span></div>
-              </div>
-            </div>
-
-            <div class="card lp-peek">
-              <div class="pm-tabs" role="tablist" aria-label="Files generated for this colour">
-                <button type="button" role="tab" class="pm-tab" aria-selected="true" aria-controls="peek" data-out="claude">CLAUDE.md</button>
-                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="cursor">.cursorrules</button>
-                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="agents">AGENTS.md</button>
-                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="css">variables.css</button>
-                <button type="button" role="tab" class="pm-tab" aria-selected="false" aria-controls="peek" data-out="json">tokens.json</button>
-              </div>
-              <pre class="lp-peek__code" id="peek" role="tabpanel" tabindex="0" aria-label="First lines of the generated file"></pre>
-              <div class="lp-peek__fade" aria-hidden="true"></div>
-              <div class="pm-gate"><span>Live preview: first lines only. No downloads.</span><button type="button" class="btn btn--primary pm-join">Get free access to full files</button></div>
-            </div>
+          <div class="see__stage">
+            <div class="orders" id="seeDemo" data-view="typical"><strong class="orders__title">Orders today</strong>
+              <div><p><span>Oslo store</span><b class="s-ok">Paid</b></p><p><span>Lima store</span><b class="s-wait">Waiting</b></p><p><span>Pune store</span><b class="s-bad">Failed</b></p></div>
+              <span class="orders__btn">View all orders</span></div>
+            <p class="note" id="seeNote" aria-live="polite">This is the starting point.</p>
           </div>
         </div>
-        <p class="lp-try__more pm-cta-row">The full Studio, Auditor, AI rule files and exports open for private-beta members. <button type="button" class="btn btn--secondary pm-join">Get free access</button></p>
+        <p class="note">The full Simulator has eight views, including keyboard order, and writes a report you can share. It helps you review a screen; it doesn’t certify it.</p>
+      </div>
+    </section>
+
+    <!-- ================= SAVINGS: an estimate from the visitor's own numbers, never a measured claim ================= -->
+    <section class="sec sec--tint" id="savings" aria-labelledby="save-title">
+      <div class="wrap stack">
+        <div class="head"><h2 id="save-title">What does all that fixing cost you?</h2><p class="lede">Thirty minutes a screen sounds small. Add it up across a team and a year. Move the sliders to match yours.</p></div>
+        <div class="calc">
+          <div class="calc__in">
+            <div class="calc__teams" role="group" aria-label="Team size">
+              <button class="pick" type="button" data-people="1" aria-pressed="false">Just me</button>
+              <button class="pick" type="button" data-people="10" aria-pressed="true">Team of 10</button>
+              <button class="pick" type="button" data-people="100" aria-pressed="false">Company of 100</button>
+            </div>
+            <div class="range"><label for="calc-people">People building UI with AI</label><output for="calc-people" id="calc-people-out">10</output><input id="calc-people" type="range" min="1" max="250" step="1" value="10"></div>
+            <div class="range"><label for="calc-screens">AI-made screens each, per week</label><output for="calc-screens" id="calc-screens-out">10</output><input id="calc-screens" type="range" min="1" max="30" step="1" value="10"></div>
+            <div class="range"><label for="calc-mins">Time spent fixing each one</label><output for="calc-mins" id="calc-mins-out">30 min</output><input id="calc-mins" type="range" min="5" max="120" step="5" value="30"></div>
+            <div class="range"><label for="calc-rate">Cost per hour of work</label><output for="calc-rate" id="calc-rate-out">$110</output><input id="calc-rate" type="range" min="20" max="250" step="5" value="110"></div>
+            <div class="range"><label for="calc-cut">Share of fixing you avoid (our assumption)</label><output for="calc-cut" id="calc-cut-out">35%</output><input id="calc-cut" type="range" min="5" max="80" step="5" value="35"></div>
+          </div>
+          <div class="calc__out">
+            <p>You spend on fixing today<b class="calc__mid"><span id="hoursNow">2,300</span> hours a year</b>That’s <span id="costNow">$253,000</span> of work.</p>
+            <p>You could get back<b class="calc__big" id="hoursBack">805</b><b class="calc__unit">hours a year, or <span id="daysBack">101</span> working days</b></p>
+            <p>Worth about<b class="calc__mid"><span id="moneyBack">$88,550</span> a year</b></p>
+            <p class="lp-sr-only" id="calcSay" role="status"></p>
+          </div>
+        </div>
+        <p class="note note--sm">This is an estimate from the numbers above, not a measured result. It uses 46 working weeks and 8-hour days, and leaves out the time to set up AegisUI.</p>
       </div>
     </section>
 
     <!-- ================= HOW ================= -->
-    <section class="pm-section" id="showcase" aria-labelledby="showcase-title">
-      <div class="container">
-        <div class="pm-head pm-reveal">
-          <p class="pm-eyebrow">Showcase</p>
-          <h2 id="showcase-title">Same prompt. Same data. Two very different products.</h2>
-        </div>
-        <div class="pm-bento">
-          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">Without a system</p><h3>Every screen invents its own colours.</h3><p>An agent left alone picks random purples, vague labels like “Click here” and text that fails contrast. Each prompt drifts further.</p></article>
-          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">With AegisUI</p><h3>One look, every screen.</h3><p>The agent reads your rule file and builds with your tokens, so the billing page matches the dashboard.</p></article>
-          <article class="pm-tile pm-reveal"><p class="pm-eyebrow">Checked</p><h3>Accessible by default.</h3><p>Text and buttons are checked against WCAG AA in light and dark before anything ships.</p></article>
-          <article class="pm-tile pm-tile--wide pm-reveal"><p class="pm-eyebrow">For teams</p><h3>Less review, less rework.</h3><p>Reviewers stop fixing colours and spacing by hand and spend their time on the product.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="pm-section" id="how" aria-labelledby="how-title">
-      <div class="container">
-        <div class="pm-head pm-reveal"><h2 id="how-title">Three steps. Zero rework.</h2></div>
-        <ol class="pm-steps">
-          <li class="pm-reveal"><span aria-hidden="true">1</span><h3>Make your system</h3><p>Pick a brand colour or a preset in the Studio.</p></li>
-          <li class="pm-reveal"><span aria-hidden="true">2</span><h3>Drop the files in your repo</h3><p>Add <code>variables.css</code>, <code>tokens.json</code> and the rule file for your agent.</p></li>
-          <li class="pm-reveal"><span aria-hidden="true">3</span><h3>Prompt, then audit</h3><p>Your agent builds on your tokens. The Auditor scores anything that slips.</p></li>
+    <section class="sec" id="how" aria-labelledby="how-title">
+      <div class="wrap stack">
+        <h2 id="how-title">Then let your AI build with it.</h2>
+        <ol class="steps">
+          <li><div class="steps__pic" aria-hidden="true"><div class="steps__hex"><span></span><span id="stepHex">#1d63d8</span></div><div class="ramp ramp--lg" data-ramp="primary"></div></div><h3>1. Pick your brand colour</h3><p>AegisUI builds the colours, type and spacing, and checks contrast in light and dark.</p></li>
+          <li><div class="steps__pic" aria-hidden="true"><div class="steps__file"><code>CLAUDE.md</code>Claude Code</div><div class="steps__file"><code>.cursorrules</code>Cursor</div><div class="steps__file"><code>variables.css</code>Your code</div></div><h3>2. Add the files to your project</h3><p>Your AI tool reads the rules before it builds anything.</p></li>
+          <li><div class="steps__pic" aria-hidden="true"><span class="steps__ask">Build a billing page</span><span class="steps__ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Uses your colours</span><span class="steps__ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Uses your buttons</span></div><h3>3. Prompt as usual</h3><p>Build with your AI tool, then let the Auditor find anything that slipped.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- ================= FAQ ================= -->
-    <section class="section pm-faqsec" id="faq" aria-labelledby="faq-title">
-      <div class="container lp-faq">
-        <div class="section__head">
-          <span class="eyebrow">FAQ</span>
-          <h2 id="faq-title">Questions designers ask first.</h2>
+    <!-- ================= ALSO + WHO ================= -->
+    <section class="sec sec--tint" id="more" aria-labelledby="more-title">
+      <div class="wrap stack">
+        <h2 id="more-title">What else you get</h2>
+        <div class="feats feats--4">
+          <div class="feat"><h3>12 ready-made themes</h3><p>Start from finance, healthcare, retail and more.</p></div>
+          <div class="feat"><h3>39 components</h3><p>Copy tables, forms and boards that use your tokens.</p></div>
+          <div class="feat"><h3>5 ready screens</h3><p>See your brand on a dashboard, table, board, sign-in and settings.</p></div>
+          <div class="feat"><h3>Your own component</h3><p>Describe what you need and get a prompt that uses your tokens.</p></div>
         </div>
-        <details class="card lp-q"><summary>Do I need to sign up to try it?</summary><p>No. The live preview on this page works without an account. The full Studio, the Auditor, the AI rule files and the exports open for private-beta members, so join the beta for free to use them.</p></details>
-        <details class="card lp-q"><summary>Does my work leave my browser?</summary><p>The Studio and the token engine run entirely in your browser. Nothing you type in them is uploaded.</p></details>
-        <details class="card lp-q"><summary>Which AI tools does it work with?</summary><p>Claude Code reads <code>CLAUDE.md</code>, Cursor reads <code>.cursorrules</code>, and many other agents read <code>AGENTS.md</code>. There's also a plain system prompt for anything else.</p></details>
-        <details class="card lp-q"><summary>Do I need a framework?</summary><p>No. The output is plain CSS variables and W3C design tokens, so it works with React, Vue, Svelte, Tailwind or plain HTML.</p></details>
-        <details class="card lp-q"><summary>What happens after the 7-day trial?</summary><p>Pricing isn't set yet. Beta members will hear about it first, before anything is charged.</p></details>
       </div>
     </section>
-    <!-- ================= EARLY ACCESS ================= -->
-    <section class="section lp-access" id="access" aria-labelledby="access-title">
-      <div class="container lp-access__grid">
-        <div>
-          <span class="eyebrow">Early access</span>
-          <h2 id="access-title" class="lp-access__title">Try it once. You won’t go back.</h2>
-          <p class="lp-access__lede">AegisUI is opening to a small group of designers and front-end teams first. One email gets you on the list, and the full toolkit when your invite opens.</p>
-          <ul class="lp-perks">
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>A 7-day Pro trial when your invite arrives</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Auditor, AI rule files and every export</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Your feedback goes straight into the roadmap</li>
-          </ul>
+    <section class="sec" id="who" aria-labelledby="who-title">
+      <div class="wrap stack">
+        <h2 id="who-title">Less rework helps everyone on the team.</h2>
+        <div class="feats">
+          <div class="feat"><h3>Designers</h3><p>Stop correcting the same colours, spacing and buttons. Spend that time on the product instead.</p></div>
+          <div class="feat"><h3>Developers</h3><p>Start from code that already uses your tokens, so there’s less back and forth in review.</p></div>
+          <div class="feat"><h3>Companies</h3><p>Keep one look across products and teams, and catch poor contrast before customers see it.</p></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="sec sec--tint" id="faq" aria-labelledby="faq-title">
+      <div class="wrap split split--top">
+        <h2 id="faq-title">Questions people ask first</h2>
+        <div class="faq">
+          <details><summary>Which AI tools does it work with?</summary><p>Claude Code, Cursor and any tool that reads AGENTS.md. For anything else there’s a plain prompt you can paste.</p></details>
+          <details><summary>Does my work leave my browser?</summary><p>No. The Studio runs in your browser, and nothing you type in it is uploaded.</p></details>
+          <details><summary>Can I bring a design back from Figma?</summary><p>Not yet. AegisUI sends screens and variables to Figma. For code, copy a component or download the files here.</p></details>
+          <details><summary>Does the one-click fix catch everything?</summary><p>It fixes most of what it finds and lists anything left for you to check. It works on HTML and CSS, and tidies the colours already in your code rather than switching them to your brand.</p></details>
+          <details><summary>Do I need a framework?</summary><p>No. You get plain CSS variables and standard design tokens, so it works with React, Vue, Svelte, Tailwind or plain HTML.</p></details>
+          <details><summary>What happens after the 7-day trial?</summary><p>Pricing isn’t set yet. Beta members will hear first, before anything is charged.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EARLY ACCESS ================= -->
+    <section class="sec join" id="access" aria-labelledby="access-title">
+      <div class="wrap split">
+        <div class="head"><h2 id="access-title">Get your hours back.</h2><p class="join__lede">AegisUI is in private beta. Join the list and we’ll email your invite, with a 7-day Pro trial.</p></div>
 
         <!-- Saves to the Supabase "signups" table through shared/aegis-auth.js
              (visitors can add a row; nobody can read the list from the site). -->
@@ -356,14 +368,10 @@
         </form>
       </div>
     </section>
-
   </main>
 
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <span>AegisUI · private beta. Built on the tokens it generates.</span>
-      <span class="lp-footer-links"><a href="privacy.html">Privacy</a></span>
-    </div>
+  <footer class="foot">
+    <div class="wrap foot__in"><span>AegisUI · Private beta</span><a href="privacy.html">Privacy</a></div>
   </footer>
 
   <!-- ================= SIGN IN / ACCOUNT ================= -->
@@ -408,11 +416,10 @@
 
   <script src="../js/color.js"></script>
   <script src="../js/tokens.js"></script>
-  <script src="../js/compiler.js"></script>
   <script src="../vendor/supabase.js"></script>
   <script src="../shared/aegis-config.js"></script>
   <script src="../shared/aegis-auth.js"></script>
-  <script src="landing.js"></script>
-  <script src="landing-premium.js?v=4"></script>
+  <script src="landing.js?v=5"></script>
+  <script src="home.js?v=5"></script>
 </body>
 </html>
